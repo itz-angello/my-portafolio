@@ -30,7 +30,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, metadataPage, child
       <main id="main-content">
         {children}
       </main>
-      <Footer githubUrl={content.github} />
+      {currentPage !== 'certificates' && <Footer githubUrl={content.github} />}
     </>
   );
 };
