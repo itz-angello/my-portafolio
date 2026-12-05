@@ -48,7 +48,7 @@ export const projects: Project[] = [
       es: 'Mi estudio digital personal, enfocado en plataformas web y herramientas digitales para pequeños negocios y emprendedores modernos.',
     },
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'SEO'],
-    url: 'https://webforge.dev',
+    url: 'https://webforge-rosy.vercel.app/',
   },
   {
     slug: 'chapinstock',
