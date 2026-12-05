@@ -3,19 +3,19 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { certificates, type Certificate } from '../content/certificates';
 import { useLanguage } from '../context/LanguageContext';
 
-type CertificateFilter = 'all' | Certificate['category'];
+type CertificateFilter = 'all' | Certificate['category'] | 'badge';
 
 export const CertificatesPage: React.FC = () => {
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<CertificateFilter>('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const filteredCertificates = certificates.filter((certificate) => activeFilter === 'all' || certificate.category === activeFilter);
   const currentCertificate = filteredCertificates[activeIndex];
   const filterLabels: Record<CertificateFilter, string> = lang === 'es'
-    ? { all: 'Todos', diploma: 'Diplomas', certificate: 'Certificados' }
-    : { all: 'All', diploma: 'Diplomas', certificate: 'Certificates' };
-  const instruction = lang === 'es' ? 'Usa la rueda para recorrer · Haz clic para abrir' : 'Use the wheel to browse · Click to open';
+    ? { all: 'Todos', diploma: 'Diplomas', certificate: 'Certificados', badge: 'Badges' }
+    : { all: 'All', diploma: 'Diplomas', certificate: 'Certificates', badge: 'Badges' };
+  const instruction = lang === 'es' ? 'Rueda para recorrer · Clic para abrir' : 'Scroll to browse · Click to open';
   const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
   const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
@@ -45,13 +45,13 @@ export const CertificatesPage: React.FC = () => {
     return () => stage.removeEventListener('wheel', handleWheel);
   }, [filteredCertificates.length]);
 
-  const filterOptions: CertificateFilter[] = ['all', 'diploma', 'certificate'];
+  const filterOptions: CertificateFilter[] = ['all', 'diploma', 'certificate', 'badge'];
 
   return (
     <section className="site-container site-page certificate-page" aria-labelledby="certificates-heading">
       <header className="certificate-page-header">
         <div>
-          <h1 id="certificates-heading" className="font-heading text-4xl font-bold text-[var(--color-text)] sm:text-6xl">{t.certificates.heading}</h1>
+          <h1 id="certificates-heading" className="font-heading text-4xl font-bold text-[var(--color-text)] sm:text-6xl">{lang === 'es' ? 'Reconocimientos' : 'Recognitions'}</h1>
           <p className="certificate-instructions">{instruction}</p>
         </div>
         <span className="certificate-position" aria-live="polite">
@@ -61,13 +61,14 @@ export const CertificatesPage: React.FC = () => {
 
       <div className="certificate-filters" role="group" aria-label={lang === 'es' ? 'Filtrar reconocimientos' : 'Filter recognitions'}>
         {filterOptions.map((filter) => {
-          const count = filter === 'all' ? certificates.length : certificates.filter((certificate) => certificate.category === filter).length;
+          const count = filter === 'all' ? certificates.length : filter === 'badge' ? 0 : certificates.filter((certificate) => certificate.category === filter).length;
           return (
             <button
               type="button"
               key={filter}
               className={`certificate-filter${activeFilter === filter ? ' is-active' : ''}`}
               aria-pressed={activeFilter === filter}
+              disabled={filter === 'badge'}
               onClick={() => { setActiveFilter(filter); setActiveIndex(0); }}
             >
               {filterLabels[filter]} <span>{count}</span>
@@ -84,7 +85,6 @@ export const CertificatesPage: React.FC = () => {
       >
         <div
           className="certificate-orbit-track"
-          style={{ transform: `rotateY(${-activeIndex * (360 / filteredCertificates.length)}deg)` }}
         >
           {filteredCertificates.map((certificate, index) => {
             const offset = (index - activeIndex + filteredCertificates.length) % filteredCertificates.length;
@@ -100,8 +100,8 @@ export const CertificatesPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className={`certificate-orbit-card ${cardClass}`}
                 style={{
-                  '--certificate-angle': `${index * (360 / filteredCertificates.length)}deg`,
-                  '--certificate-lift': `${signedOffset * 12}px`,
+                  '--certificate-angle': `${signedOffset * 13}deg`,
+                  '--certificate-lift': `${Math.abs(signedOffset) * 2}px`,
                 } as React.CSSProperties}
                 aria-label={`${openLabel}: ${certificate.title[lang]}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
