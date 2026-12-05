@@ -10,6 +10,7 @@ export interface Certificate {
   institution?: CertificateText;
   date: CertificateText;
   category: 'diploma' | 'certificate';
+  orientation?: 'portrait' | 'landscape';
   image?: string;
   highResolutionImage?: string;
   credentialId?: string;
@@ -25,6 +26,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Microsoft', es: 'Microsoft' },
     date: { en: 'June 9, 2026', es: '9 de junio de 2026' },
     category: 'certificate',
+    orientation: 'landscape',
     image: '/certificates/first-html-page.png',
     highResolutionImage: '/certificates/first-html-page-hd.png',
     documentUrl: '/certificates/first-html-page.png',
@@ -36,6 +38,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Microsoft', es: 'Microsoft' },
     date: { en: 'September 23, 2026', es: '23 de septiembre de 2026' },
     category: 'certificate',
+    orientation: 'landscape',
     image: '/certificates/responsible-ai-github-copilot.png',
     highResolutionImage: '/certificates/responsible-ai-github-copilot-hd.png',
     documentUrl: '/certificates/responsible-ai-github-copilot.png',
@@ -47,6 +50,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Microsoft', es: 'Microsoft' },
     date: { en: 'December 5, 2026', es: '5 de diciembre de 2026' },
     category: 'certificate',
+    orientation: 'landscape',
     image: '/certificates/introduction-to-git.png',
     highResolutionImage: '/certificates/introduction-to-git-hd.png',
     documentUrl: '/certificates/introduction-to-git.png',
@@ -58,6 +62,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Microsoft', es: 'Microsoft' },
     date: { en: 'June 9, 2026', es: '9 de junio de 2026' },
     category: 'certificate',
+    orientation: 'landscape',
     image: '/certificates/web-accessibility-basics.png',
     highResolutionImage: '/certificates/web-accessibility-basics-hd.png',
     documentUrl: '/certificates/web-accessibility-basics.png',
@@ -69,6 +74,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Microsoft', es: 'Microsoft' },
     date: { en: 'June 9, 2026', es: '9 de junio de 2026' },
     category: 'certificate',
+    orientation: 'landscape',
     image: '/certificates/css-styling-web-page.png',
     highResolutionImage: '/certificates/css-styling-web-page-hd.png',
     documentUrl: '/certificates/css-styling-web-page.png',
@@ -80,6 +86,7 @@ export const certificates: Certificate[] = [
     institution: { en: 'Agile Education Program · Scrum Inc.', es: 'Agile Education Program · Scrum Inc.' },
     date: { en: 'October 27, 2026', es: '27 de octubre de 2026' },
     category: 'diploma',
+    orientation: 'landscape',
     image: '/certificates/diploma-preview.png',
     highResolutionImage: '/certificates/diploma-preview-hd.png',
     credentialId: 'RSB-5249468',

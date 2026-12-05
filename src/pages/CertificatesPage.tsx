@@ -9,6 +9,8 @@ export const CertificatesPage: React.FC = () => {
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
   const filteredCertificates = certificates;
   const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
@@ -21,27 +23,6 @@ export const CertificatesPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || filteredCertificates.length < 2) return;
-
-    let accumulatedDelta = 0;
-    let lastMoveAt = 0;
-    const handleWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-      event.preventDefault();
-      accumulatedDelta += event.deltaY;
-      const now = Date.now();
-      if (Math.abs(accumulatedDelta) < 55 || now - lastMoveAt < 380) return;
-      moveSelection(accumulatedDelta > 0 ? 1 : -1);
-      accumulatedDelta = 0;
-      lastMoveAt = now;
-    };
-
-    stage.addEventListener('wheel', handleWheel, { passive: false });
-    return () => stage.removeEventListener('wheel', handleWheel);
-  }, [filteredCertificates.length]);
-
-  useEffect(() => {
     const dialog = dialogRef.current;
     if (selectedCertificate && dialog && !dialog.open) dialog.showModal();
   }, [selectedCertificate]);
@@ -51,45 +32,112 @@ export const CertificatesPage: React.FC = () => {
     setSelectedCertificate(null);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (dialogRef.current?.open) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      moveSelection(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      moveSelection(-1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setActiveIndex(filteredCertificates.length - 1);
+    }
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('.certificate-side-arrow')) return;
+    dragStartRef.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!start) return;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+    suppressClickRef.current = true;
+    moveSelection(deltaX < 0 ? 1 : -1);
+    window.setTimeout(() => { suppressClickRef.current = false; }, 180);
+  };
+
   return (
     <section className="site-container site-page certificate-page" aria-label={lang === 'es' ? 'Diplomas y certificados' : 'Diplomas and certificates'}>
       <div
         ref={stageRef}
-        className="certificate-orbit-stage"
-        role="region"
-        aria-label={lang === 'es' ? 'Galería de certificados en espiral' : 'Spiral certificate gallery'}
+        className="certificate-coverflow-stage"
+        role="listbox"
+        tabIndex={0}
+        aria-label={lang === 'es' ? 'Galería de certificados' : 'Certificate gallery'}
+        aria-activedescendant={activeCertificate ? `certificate-card-${activeCertificate.id}` : undefined}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { dragStartRef.current = null; }}
       >
-        <div
-          className="certificate-orbit-track"
-        >
+        <div className="certificate-coverflow-track">
           {filteredCertificates.map((certificate, index) => {
             const offset = (index - activeIndex + filteredCertificates.length) % filteredCertificates.length;
             const signedOffset = offset > filteredCertificates.length / 2 ? offset - filteredCertificates.length : offset;
             const distance = Math.abs(signedOffset);
-            const cardClass = distance === 0 ? 'is-active' : distance === 1 ? 'is-near' : 'is-far';
+            const scale = distance === 0 ? 1 : Math.max(.56, .85 - (distance - 1) * .1);
+            const opacity = distance === 0 ? 1 : Math.max(.1, .7 - (distance - 1) * .18);
+            const imageUrl = certificate.highResolutionImage ?? certificate.image;
+            const year = certificate.date[lang].match(/\b20\d{2}\b/)?.[0];
+            const typeLabel = certificate.category === 'diploma'
+              ? (lang === 'es' ? 'Badge' : 'Badge')
+              : (lang === 'es' ? 'Certificado' : 'Certificate');
             return (
               <button
                 key={certificate.id}
+                id={`certificate-card-${certificate.id}`}
                 type="button"
-                className={`certificate-orbit-card ${cardClass}`}
+                role="option"
+                aria-selected={index === activeIndex}
+                className="certificate-coverflow-card"
                 style={{
-                  '--certificate-angle': `${signedOffset * 20}deg`,
-                  '--certificate-lift': `${Math.abs(signedOffset) * 2}px`,
+                  '--card-offset-index': signedOffset,
+                  '--card-depth': `${-distance * 96}px`,
+                  '--card-rotation': `${signedOffset === 0 ? 0 : signedOffset > 0 ? -35 : 35}deg`,
+                  '--card-scale': scale,
+                  '--card-opacity': opacity,
+                  '--card-layer': 20 - distance,
                 } as React.CSSProperties}
-                aria-label={`${openLabel}: ${certificate.title[lang]}`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => { setActiveIndex(index); setSelectedCertificate(certificate); }}
+                aria-label={`${index === activeIndex ? openLabel : (lang === 'es' ? 'Seleccionar' : 'Select')}: ${certificate.title[lang]}`}
+                onClick={() => {
+                  if (suppressClickRef.current) return;
+                  if (index !== activeIndex) setActiveIndex(index);
+                  else setSelectedCertificate(certificate);
+                }}
               >
-                <img
-                  src={certificate.highResolutionImage ?? certificate.image}
-                  alt={`${certificate.title[lang]} — ${lang === 'es' ? 'reconocimiento' : 'recognition'}`}
-                  loading="eager"
-                  decoding="async"
-                />
-                <span className="certificate-card-caption">
-                  <small>{certificate.institution?.[lang]}</small>
+                {imageUrl ? (
+                  <>
+                    {certificate.orientation === 'landscape' && (
+                      <span className="certificate-coverflow-backdrop" aria-hidden="true" style={{ backgroundImage: `url("${imageUrl}")` }} />
+                    )}
+                    <img
+                      className={`certificate-coverflow-image is-${certificate.orientation ?? 'portrait'}`}
+                      src={imageUrl}
+                      alt={`${certificate.title[lang]} — ${certificate.institution?.[lang] ?? ''}, ${certificate.date[lang]}`}
+                      loading={distance < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </>
+                ) : (
+                  <span className="certificate-coverflow-placeholder">
+                    <small>{certificate.institution?.[lang] ?? (lang === 'es' ? 'Reconocimiento' : 'Recognition')}</small>
+                    <strong>{certificate.title[lang]}</strong>
+                  </span>
+                )}
+                <span className="certificate-coverflow-caption">
+                  <span className="certificate-coverflow-meta"><span>{year}</span><span>{typeLabel}</span></span>
                   <strong>{certificate.title[lang]}</strong>
-                  <span>{certificate.date[lang]}</span>
                 </span>
               </button>
             );
@@ -115,8 +163,8 @@ export const CertificatesPage: React.FC = () => {
         </button>
       </div>
       {activeCertificate && (
-        <div className="certificate-active-caption" aria-live="polite">
-          <p>{activeCertificate.institution?.[lang]} · {activeCertificate.date[lang]}</p>
+        <div className="certificate-coverflow-details" aria-live="polite">
+          <p>{activeCertificate.institution?.[lang] ?? (lang === 'es' ? 'Emisor no especificado' : 'Issuer not specified')} · {activeCertificate.date[lang]}</p>
           <strong>{activeCertificate.title[lang]}</strong>
         </div>
       )}
@@ -133,11 +181,15 @@ export const CertificatesPage: React.FC = () => {
               <X size={20} aria-hidden="true" />
             </button>
             <div className="certificate-dialog-image-wrap">
-              <img
-                className="certificate-dialog-image"
-                src={selectedCertificate.highResolutionImage ?? selectedCertificate.image}
-                alt={`${selectedCertificate.title[lang]} — ${lang === 'es' ? 'diploma completo' : 'full certificate'}`}
-              />
+              {(selectedCertificate.highResolutionImage ?? selectedCertificate.image) ? (
+                <img
+                  className="certificate-dialog-image"
+                  src={selectedCertificate.highResolutionImage ?? selectedCertificate.image}
+                  alt={`${selectedCertificate.title[lang]} — ${lang === 'es' ? 'diploma completo' : 'full certificate'}`}
+                />
+              ) : (
+                <p className="certificate-dialog-placeholder">{selectedCertificate.title[lang]}</p>
+              )}
             </div>
             <div className="certificate-dialog-info">
               <p className="certificate-dialog-institution">{selectedCertificate.institution?.[lang]}</p>
