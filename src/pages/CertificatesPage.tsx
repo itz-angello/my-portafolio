@@ -11,6 +11,7 @@ export const CertificatesPage: React.FC = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef(false);
+  const lastWheelAtRef = useRef(0);
   const filteredCertificates = certificates;
   const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
@@ -19,8 +20,34 @@ export const CertificatesPage: React.FC = () => {
   const activeCertificate = filteredCertificates[activeIndex];
 
   const moveSelection = (direction: number) => {
-    setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
+    setActiveIndex((index) => Math.max(0, Math.min(filteredCertificates.length - 1, index + direction)));
   };
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || filteredCertificates.length < 2) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) >= 4;
+      const delta = horizontal ? event.deltaX : event.deltaY;
+      if (Math.abs(delta) < 18) return;
+
+      const direction = delta > 0 ? 1 : -1;
+      const canMove = direction > 0
+        ? activeIndex < filteredCertificates.length - 1
+        : activeIndex > 0;
+      if (!canMove) return;
+
+      event.preventDefault();
+      const now = performance.now();
+      if (now - lastWheelAtRef.current < 250) return;
+      lastWheelAtRef.current = now;
+      moveSelection(direction);
+    };
+
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
+  }, [activeIndex, filteredCertificates.length]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -72,19 +99,22 @@ export const CertificatesPage: React.FC = () => {
       <div
         ref={stageRef}
         className="certificate-coverflow-stage"
-        role="listbox"
-        tabIndex={0}
+        role="region"
         aria-label={lang === 'es' ? 'Galería de certificados' : 'Certificate gallery'}
-        aria-activedescendant={activeCertificate ? `certificate-card-${activeCertificate.id}` : undefined}
-        onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { dragStartRef.current = null; }}
       >
-        <div className="certificate-coverflow-track">
+        <div
+          className="certificate-coverflow-track"
+          role="listbox"
+          tabIndex={0}
+          aria-label={lang === 'es' ? 'Reconocimientos' : 'Recognitions'}
+          aria-activedescendant={activeCertificate ? `certificate-card-${activeCertificate.id}` : undefined}
+          onKeyDown={handleKeyDown}
+        >
           {filteredCertificates.map((certificate, index) => {
-            const offset = (index - activeIndex + filteredCertificates.length) % filteredCertificates.length;
-            const signedOffset = offset > filteredCertificates.length / 2 ? offset - filteredCertificates.length : offset;
+            const signedOffset = index - activeIndex;
             const distance = Math.abs(signedOffset);
             const scale = distance === 0 ? 1 : Math.max(.56, .85 - (distance - 1) * .1);
             const opacity = distance === 0 ? 1 : Math.max(.1, .7 - (distance - 1) * .18);
@@ -148,7 +178,7 @@ export const CertificatesPage: React.FC = () => {
           className="certificate-side-arrow is-previous"
           onClick={() => moveSelection(-1)}
           aria-label={previousLabel}
-          disabled={filteredCertificates.length < 2}
+          disabled={activeIndex === 0}
         >
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
@@ -157,7 +187,7 @@ export const CertificatesPage: React.FC = () => {
           className="certificate-side-arrow is-next"
           onClick={() => moveSelection(1)}
           aria-label={nextLabel}
-          disabled={filteredCertificates.length < 2}
+          disabled={activeIndex === filteredCertificates.length - 1}
         >
           <ChevronRight size={20} aria-hidden="true" />
         </button>
@@ -165,9 +195,11 @@ export const CertificatesPage: React.FC = () => {
       {activeCertificate && (
         <div className="certificate-coverflow-details" aria-live="polite">
           <p>{activeCertificate.institution?.[lang] ?? (lang === 'es' ? 'Emisor no especificado' : 'Issuer not specified')} · {activeCertificate.date[lang]}</p>
-          <strong>{activeCertificate.title[lang]}</strong>
         </div>
       )}
+      <p className="certificate-coverflow-count" role="status" aria-live="polite" aria-label={lang === 'es' ? `Certificado ${activeIndex + 1} de ${filteredCertificates.length}` : `Certificate ${activeIndex + 1} of ${filteredCertificates.length}`}>
+        {activeIndex + 1} / {filteredCertificates.length}
+      </p>
       <dialog
         ref={dialogRef}
         className="certificate-dialog"
