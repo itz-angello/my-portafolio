@@ -14,7 +14,6 @@ export const CertificatesPage: React.FC = () => {
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
   const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
   const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
-  const activeCertificate = filteredCertificates[activeIndex];
 
   const moveSelection = (direction: number) => {
     setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
@@ -86,6 +85,11 @@ export const CertificatesPage: React.FC = () => {
                   loading="eager"
                   decoding="async"
                 />
+                <span className="certificate-card-caption">
+                  <small>{certificate.institution?.[lang]}</small>
+                  <strong>{certificate.title[lang]}</strong>
+                  <span>{certificate.date[lang]}</span>
+                </span>
               </button>
             );
           })}
@@ -109,22 +113,6 @@ export const CertificatesPage: React.FC = () => {
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
-      {activeCertificate && (
-        <article className="certificate-active-info" aria-live="polite">
-          <div>
-            <p className="certificate-dialog-institution">{activeCertificate.institution?.[lang]}</p>
-            <h1>{activeCertificate.title[lang]}</h1>
-            <p className="certificate-active-date">{activeCertificate.date[lang]}</p>
-            <p className="certificate-active-summary">{activeCertificate.summary[lang]}</p>
-            {activeCertificate.credentialId && (
-              <p className="certificate-active-id">{lang === 'es' ? 'Identificación' : 'Credential ID'}: {activeCertificate.credentialId}</p>
-            )}
-          </div>
-          <button type="button" className="certificate-active-open" onClick={() => setSelectedCertificate(activeCertificate)}>
-            {lang === 'es' ? 'Ver diploma ampliado' : 'View full diploma'}
-          </button>
-        </article>
-      )}
       <dialog
         ref={dialogRef}
         className="certificate-dialog"
