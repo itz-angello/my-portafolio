@@ -100,7 +100,7 @@ export const CertificatesPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className={`certificate-orbit-card ${cardClass}`}
                 style={{
-                  '--certificate-angle': `${signedOffset * 16}deg`,
+                  '--certificate-angle': `${signedOffset * 20}deg`,
                   '--certificate-lift': `${Math.abs(signedOffset) * 2}px`,
                 } as React.CSSProperties}
                 aria-label={`${openLabel}: ${certificate.title[lang]}`}
