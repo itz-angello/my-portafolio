@@ -612,7 +612,6 @@ body::before {
 
 .forge-name { text-shadow: 0 0 45px color-mix(in srgb, var(--color-forge) 14%, transparent); }
 
-.project-hero-capture { width: min(72%, 24rem); aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1rem; }
 
 .forge-status-dot {
   position: relative;
