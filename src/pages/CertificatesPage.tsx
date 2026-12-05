@@ -1,35 +1,140 @@
-import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { certificates } from '../content/certificates';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { certificates, type Certificate } from '../content/certificates';
 import { useLanguage } from '../context/LanguageContext';
+
+type CertificateFilter = 'all' | Certificate['category'];
 
 export const CertificatesPage: React.FC = () => {
   const { lang, t } = useLanguage();
+  const [activeFilter, setActiveFilter] = useState<CertificateFilter>('all');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const filteredCertificates = certificates.filter((certificate) => activeFilter === 'all' || certificate.category === activeFilter);
+  const currentCertificate = filteredCertificates[activeIndex];
+  const filterLabels: Record<CertificateFilter, string> = lang === 'es'
+    ? { all: 'Todos', diploma: 'Diplomas', certificate: 'Certificados' }
+    : { all: 'All', diploma: 'Diplomas', certificate: 'Certificates' };
+  const instruction = lang === 'es' ? 'Usa la rueda para recorrer · Haz clic para abrir' : 'Use the wheel to browse · Click to open';
+  const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
+  const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
+  const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
+
+  const moveSelection = (direction: number) => {
+    setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
+  };
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || filteredCertificates.length < 2) return;
+
+    let accumulatedDelta = 0;
+    let lastMoveAt = 0;
+    const handleWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      accumulatedDelta += event.deltaY;
+      const now = Date.now();
+      if (Math.abs(accumulatedDelta) < 55 || now - lastMoveAt < 380) return;
+      moveSelection(accumulatedDelta > 0 ? 1 : -1);
+      accumulatedDelta = 0;
+      lastMoveAt = now;
+    };
+
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
+  }, [filteredCertificates.length]);
+
+  const filterOptions: CertificateFilter[] = ['all', 'diploma', 'certificate'];
 
   return (
-    <>
-      <section className="site-container site-page" aria-labelledby="certificates-heading">
-        <h1 id="certificates-heading" className="font-heading text-4xl font-bold text-[var(--color-text)] sm:text-6xl">{t.certificates.heading}</h1>
-        {certificates.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-[var(--color-muted)]/40 bg-[var(--color-surface)] px-6 py-14 text-center text-lg text-[var(--color-muted)]">
-            {t.certificates.empty}
+    <section className="site-container site-page certificate-page" aria-labelledby="certificates-heading">
+      <header className="certificate-page-header">
+        <div>
+          <h1 id="certificates-heading" className="font-heading text-4xl font-bold text-[var(--color-text)] sm:text-6xl">{t.certificates.heading}</h1>
+          <p className="certificate-instructions">{instruction}</p>
+        </div>
+        <span className="certificate-position" aria-live="polite">
+          {String(activeIndex + 1).padStart(2, '0')} <span>/</span> {String(filteredCertificates.length).padStart(2, '0')}
+        </span>
+      </header>
+
+      <nav className="certificate-filters" aria-label={lang === 'es' ? 'Filtrar reconocimientos' : 'Filter recognitions'}>
+        {filterOptions.map((filter) => {
+          const count = filter === 'all' ? certificates.length : certificates.filter((certificate) => certificate.category === filter).length;
+          return (
+            <button
+              type="button"
+              key={filter}
+              className={`certificate-filter${activeFilter === filter ? ' is-active' : ''}`}
+              aria-pressed={activeFilter === filter}
+              onClick={() => { setActiveFilter(filter); setActiveIndex(0); }}
+            >
+              {filterLabels[filter]} <span>{count}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div
+        ref={stageRef}
+        className="certificate-orbit-stage"
+        role="region"
+        aria-label={lang === 'es' ? 'Galería de certificados en espiral' : 'Spiral certificate gallery'}
+      >
+        <div
+          className="certificate-orbit-track"
+          style={{ transform: `rotateY(${-activeIndex * (360 / filteredCertificates.length)}deg)` }}
+        >
+          {filteredCertificates.map((certificate, index) => {
+            const distance = Math.min(
+              (index - activeIndex + filteredCertificates.length) % filteredCertificates.length,
+              (activeIndex - index + filteredCertificates.length) % filteredCertificates.length,
+            );
+            const cardClass = distance === 0 ? 'is-active' : distance === 1 ? 'is-near' : 'is-far';
+            const fileUrl = certificate.documentUrl ?? certificate.image ?? '#';
+            return (
+              <a
+                key={certificate.id}
+                href={fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`certificate-orbit-card ${cardClass}`}
+                style={{ '--certificate-angle': `${index * (360 / filteredCertificates.length)}deg` } as React.CSSProperties}
+                aria-label={`${openLabel}: ${certificate.title[lang]}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                onClick={() => setActiveIndex(index)}
+              >
+                <img
+                  src={certificate.image}
+                  alt={`${certificate.title[lang]} — ${lang === 'es' ? 'reconocimiento' : 'recognition'}`}
+                  loading={distance > 1 ? 'lazy' : 'eager'}
+                />
+                {certificate.category === 'diploma' && <span className="certificate-file-type">PDF</span>}
+              </a>
+            );
+          })}
+        </div>
+        <span className="certificate-orbit-glow" aria-hidden="true" />
+      </div>
+
+      <footer className="certificate-selection">
+        <div className="certificate-selection-copy" aria-live="polite">
+          <p className="certificate-selection-kind">{currentCertificate && filterLabels[currentCertificate.category]}</p>
+          <h2>{currentCertificate?.title[lang]}</h2>
+          {currentCertificate?.institution && <p className="certificate-selection-institution">{currentCertificate.institution[lang]}</p>}
+          <p className="certificate-selection-date">{currentCertificate?.date[lang]}</p>
+        </div>
+        <div className="certificate-selection-actions">
+          <a className="certificate-open-link" href={currentCertificate?.documentUrl ?? currentCertificate?.image} target="_blank" rel="noopener noreferrer">
+            {openLabel}<ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+          <div className="certificate-arrows">
+            <button type="button" onClick={() => moveSelection(-1)} aria-label={previousLabel}><ChevronLeft size={19} aria-hidden="true" /></button>
+            <button type="button" onClick={() => moveSelection(1)} aria-label={nextLabel}><ChevronRight size={19} aria-hidden="true" /></button>
           </div>
-        ) : (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {certificates.map((certificate) => (
-              <article key={certificate.id} className="overflow-hidden rounded-2xl border border-[var(--color-surface-2)] bg-[var(--color-surface)]">
-                {certificate.image && <img src={certificate.image} alt={`${certificate.title[lang]} — ${lang === 'es' ? 'certificado' : 'certificate'}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />}
-                <div className="p-5">
-                  <h2 className="font-heading text-xl font-bold text-[var(--color-text)]">{certificate.title[lang]}</h2>
-                  <p className="mt-2 text-sm text-[var(--color-soft)]">{certificate.institution[lang]}</p>
-                  <p className="mt-1 text-xs text-[var(--color-muted)]">{certificate.date[lang]}</p>
-                  {certificate.verificationUrl && <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-accent)]">{t.certificates.verify}<ArrowUpRight size={15} aria-hidden="true" /></a>}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-    </>
+        </div>
+      </footer>
+    </section>
   );
 };
