@@ -59,7 +59,7 @@ export const CertificatesPage: React.FC = () => {
         </span>
       </header>
 
-      <nav className="certificate-filters" aria-label={lang === 'es' ? 'Filtrar reconocimientos' : 'Filter recognitions'}>
+      <div className="certificate-filters" role="group" aria-label={lang === 'es' ? 'Filtrar reconocimientos' : 'Filter recognitions'}>
         {filterOptions.map((filter) => {
           const count = filter === 'all' ? certificates.length : certificates.filter((certificate) => certificate.category === filter).length;
           return (
@@ -74,7 +74,7 @@ export const CertificatesPage: React.FC = () => {
             </button>
           );
         })}
-      </nav>
+      </div>
 
       <div
         ref={stageRef}
@@ -87,10 +87,9 @@ export const CertificatesPage: React.FC = () => {
           style={{ transform: `rotateY(${-activeIndex * (360 / filteredCertificates.length)}deg)` }}
         >
           {filteredCertificates.map((certificate, index) => {
-            const distance = Math.min(
-              (index - activeIndex + filteredCertificates.length) % filteredCertificates.length,
-              (activeIndex - index + filteredCertificates.length) % filteredCertificates.length,
-            );
+            const offset = (index - activeIndex + filteredCertificates.length) % filteredCertificates.length;
+            const signedOffset = offset > filteredCertificates.length / 2 ? offset - filteredCertificates.length : offset;
+            const distance = Math.abs(signedOffset);
             const cardClass = distance === 0 ? 'is-active' : distance === 1 ? 'is-near' : 'is-far';
             const fileUrl = certificate.documentUrl ?? certificate.image ?? '#';
             return (
@@ -100,7 +99,10 @@ export const CertificatesPage: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`certificate-orbit-card ${cardClass}`}
-                style={{ '--certificate-angle': `${index * (360 / filteredCertificates.length)}deg` } as React.CSSProperties}
+                style={{
+                  '--certificate-angle': `${index * (360 / filteredCertificates.length)}deg`,
+                  '--certificate-lift': `${signedOffset * 12}px`,
+                } as React.CSSProperties}
                 aria-label={`${openLabel}: ${certificate.title[lang]}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
                 onClick={() => setActiveIndex(index)}
@@ -108,7 +110,8 @@ export const CertificatesPage: React.FC = () => {
                 <img
                   src={certificate.image}
                   alt={`${certificate.title[lang]} — ${lang === 'es' ? 'reconocimiento' : 'recognition'}`}
-                  loading={distance > 1 ? 'lazy' : 'eager'}
+                  loading="eager"
+                  decoding="async"
                 />
                 {certificate.category === 'diploma' && <span className="certificate-file-type">PDF</span>}
               </a>
@@ -130,8 +133,8 @@ export const CertificatesPage: React.FC = () => {
             {openLabel}<ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <div className="certificate-arrows">
-            <button type="button" onClick={() => moveSelection(-1)} aria-label={previousLabel}><ChevronLeft size={19} aria-hidden="true" /></button>
-            <button type="button" onClick={() => moveSelection(1)} aria-label={nextLabel}><ChevronRight size={19} aria-hidden="true" /></button>
+            <button type="button" onClick={() => moveSelection(-1)} aria-label={previousLabel} disabled={filteredCertificates.length < 2}><ChevronLeft size={19} aria-hidden="true" /></button>
+            <button type="button" onClick={() => moveSelection(1)} aria-label={nextLabel} disabled={filteredCertificates.length < 2}><ChevronRight size={19} aria-hidden="true" /></button>
           </div>
         </div>
       </footer>

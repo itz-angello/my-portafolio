@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { content } from '../content';
-import { WorkIntro } from '../components/WorkIntro';
 
 type ProjectRecord = (typeof content.projects)[number];
 type ArchiveFilter = 'all' | 'personal' | 'client' | 'learning';
@@ -72,9 +71,8 @@ const FeaturedProjectBlock: React.FC<{
         {project.image ? (
           <img src={project.image} alt={project.imageAlt?.[lang] ?? `${project.name[lang]} — ${portfolioT.previewLabel}`} loading="lazy" width={1200} height={760} />
         ) : (
-          <div className="featured-project-placeholder">
+          <div className="featured-project-placeholder" aria-hidden="true">
             <strong>{project.name[lang]}</strong>
-            <span>{portfolioT.captureComing}</span>
           </div>
         )}
       </div>
@@ -120,7 +118,6 @@ export const PortfolioPage: React.FC = () => {
 
   return (
     <>
-      <WorkIntro label={portfolioT.workIntroLabel} />
       <div className="site-container site-page">
       <h1 className="project-section-title">{portfolioT.heading}</h1>
       <section className="featured-projects-section" aria-labelledby="featured-projects-heading">
@@ -135,7 +132,7 @@ export const PortfolioPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="project-archive-section" aria-labelledby="project-archive-heading">
+      {archiveProjects.length > 0 && <section className="project-archive-section" aria-labelledby="project-archive-heading">
         <header className="project-archive-header">
           <div>
             <h2 id="project-archive-heading" className="project-section-title">{portfolioT.archiveHeading}</h2>
@@ -161,7 +158,7 @@ export const PortfolioPage: React.FC = () => {
           </AnimatePresence>
           {visibleArchiveProjects.length === 0 && <p className="project-archive-empty">{portfolioT.archiveEmpty}</p>}
         </div>
-      </section>
+      </section>}
     </div>
     </>
   );

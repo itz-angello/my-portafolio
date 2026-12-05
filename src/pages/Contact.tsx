@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowUpRight, Code2, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { content, getWhatsAppUrl } from '../content';
 
@@ -7,205 +8,107 @@ export const ContactPage: React.FC = () => {
   const contactT = content.texts[lang].contact;
   const whatsappUrl = getWhatsAppUrl();
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setStatus('submitting');
-    const form = e.currentTarget;
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
     const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const message = String(data.get('message') ?? '').trim();
 
-    try {
-      const action = content.formAction || form.getAttribute('action') || '';
-      const res = await fetch(action || '/', {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: data,
-      });
-      if (res.ok) {
+    if (content.formAction) {
+      setStatus('submitting');
+      setErrorMessage('');
+      try {
+        const response = await fetch(content.formAction, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        if (!response.ok) throw new Error(contactT.form.errorMessage);
         setStatus('success');
-      } else {
+        form.reset();
+      } catch (error) {
         setStatus('error');
+        setErrorMessage(error instanceof Error ? error.message : contactT.form.errorMessage);
       }
-    } catch {
-      setStatus('error');
+      return;
     }
+
+    const contactMessage = [
+      `${contactT.form.nameLabel}: ${name}`,
+      `${contactT.form.emailLabel}: ${email}`,
+      `${contactT.form.messageLabel}: ${message}`,
+    ].join('\n');
+
+    if (whatsappUrl) {
+      const destination = new URL(whatsappUrl);
+      destination.searchParams.set('text', contactMessage);
+      window.location.assign(destination.toString());
+      return;
+    }
+
+    if (content.email) {
+      window.location.assign(`mailto:${content.email}?subject=${encodeURIComponent(contactT.heading)}&body=${encodeURIComponent(contactMessage)}`);
+      return;
+    }
+
+    setStatus('error');
+    setErrorMessage(contactT.form.errorMessage);
   };
 
   return (
-    <div className="site-container site-container-narrow site-page">
-      <h1
-        className="text-4xl sm:text-5xl font-bold mb-4"
-        style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text)' }}
-      >
-        {contactT.heading}
-      </h1>
-      <p className="mb-10 text-base" style={{ color: 'var(--color-soft)' }}>
-        {contactT.subheading}
-      </p>
+    <section className="site-container site-page contact-page" aria-labelledby="contact-heading">
+      <header className="contact-page-intro">
+        <h1 id="contact-heading">{contactT.heading}</h1>
+        <p>{contactT.subheading}</p>
+        <div className="contact-social-links">
+          {whatsappUrl && (
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <MessageCircle size={17} aria-hidden="true" />{contactT.whatsappButton}<ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          {content.github && (
+            <a href={content.github} target="_blank" rel="noopener noreferrer" className="btn-outline">
+              <Code2 size={17} aria-hidden="true" />{contactT.githubButton}<ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          {content.email && <a href={`mailto:${content.email}`} className="contact-email-link">{content.email}</a>}
+        </div>
+      </header>
 
-      {/* Social links */}
-      <div className="flex flex-wrap gap-3 mb-10">
-        {content.github && (
-          <a
-            href={content.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            {contactT.githubButton}
-          </a>
-        )}
-        {content.discord && (
-          <a
-            href={content.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            {contactT.discordButton}
-          </a>
-        )}
-        {content.email && (
-          <a
-            href={`mailto:${content.email}`}
-            className="btn-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            {contactT.emailDirect}
-          </a>
-        )}
-        {whatsappUrl ? (
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]">
-            {contactT.whatsappButton}
-          </a>
-        ) : null}
-      </div>
-
-      {/* Contact Form */}
       {status === 'success' ? (
-        <div
-          className="rounded-2xl p-8 text-center"
-          style={{ background: 'var(--color-surface)', border: '1px solid var(--color-surface-2)' }}
-        >
-          <h2
-            className="text-2xl font-bold mb-2"
-            style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text)' }}
-          >
-            {contactT.form.successTitle}
-          </h2>
-          <p className="mb-6" style={{ color: 'var(--color-soft)' }}>
-            {contactT.form.successMessage}
-          </p>
-          <button
-            onClick={() => setStatus('idle')}
-            className="btn-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            {contactT.form.sendAnother}
-          </button>
+        <div className="contact-form-success" role="status">
+          <h2>{contactT.form.successTitle}</h2>
+          <p>{contactT.form.successMessage}</p>
+          <button type="button" className="btn-outline" onClick={() => setStatus('idle')}>{contactT.form.sendAnother}</button>
         </div>
       ) : (
-        <form
-          name="contact"
-          method="POST"
-          data-netlify="true"
-          onSubmit={handleSubmit}
-          className="rounded-2xl p-8 flex flex-col gap-5"
-          style={{ background: 'var(--color-surface)', border: '1px solid var(--color-surface-2)' }}
-        >
-          <input type="hidden" name="form-name" value="contact" />
+        <form className="contact-message-form" onSubmit={handleSubmit}>
+          <h2>{lang === 'es' ? 'Cuéntame sobre tu proyecto' : 'Tell me about your project'}</h2>
+          <label htmlFor="contact-name">{contactT.form.nameLabel}</label>
+          <input id="contact-name" name="name" type="text" autoComplete="name" required placeholder={contactT.form.namePlaceholder} />
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="contact-name"
-              className="text-sm font-medium"
-              style={{ color: 'var(--color-soft)' }}
-            >
-              {contactT.form.nameLabel}
-            </label>
-            <input
-              id="contact-name"
-              name="name"
-              type="text"
-              required
-              placeholder={contactT.form.namePlaceholder}
-              className="rounded-xl px-4 py-3 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-              style={{
-                background: 'var(--color-surface-2)',
-                border: '1px solid var(--color-surface-2)',
-                color: 'var(--color-text)',
-              }}
-            />
-          </div>
+          <label htmlFor="contact-email">{contactT.form.emailLabel}</label>
+          <input id="contact-email" name="email" type="email" autoComplete="email" required placeholder={contactT.form.emailPlaceholder} />
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="contact-email"
-              className="text-sm font-medium"
-              style={{ color: 'var(--color-soft)' }}
-            >
-              {contactT.form.emailLabel}
-            </label>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              required
-              placeholder={contactT.form.emailPlaceholder}
-              className="rounded-xl px-4 py-3 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-              style={{
-                background: 'var(--color-surface-2)',
-                border: '1px solid var(--color-surface-2)',
-                color: 'var(--color-text)',
-              }}
-            />
-          </div>
+          <label htmlFor="contact-message">{contactT.form.messageLabel}</label>
+          <textarea id="contact-message" name="message" rows={5} required placeholder={contactT.form.messagePlaceholder} />
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="contact-message"
-              className="text-sm font-medium"
-              style={{ color: 'var(--color-soft)' }}
-            >
-              {contactT.form.messageLabel}
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              required
-              rows={5}
-              placeholder={contactT.form.messagePlaceholder}
-              className="rounded-xl px-4 py-3 text-sm outline-none transition-colors duration-150 resize-y focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-              style={{
-                background: 'var(--color-surface-2)',
-                border: '1px solid var(--color-surface-2)',
-                color: 'var(--color-text)',
-              }}
-            />
-          </div>
-
-          {status === 'error' && (
-            <div
-              className="rounded-xl px-4 py-3 text-sm"
-              style={{
-                background: 'var(--color-surface-2)',
-                border: '1px solid var(--color-muted)',
-                color: 'var(--color-soft)',
-              }}
-            >
-              <strong style={{ color: 'var(--color-text)' }}>{contactT.form.errorTitle}</strong>
-              {' — '}
-              {contactT.form.errorMessage}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={status === 'submitting'}
-            className="btn-primary w-full disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-          >
-            {status === 'submitting' ? contactT.form.submitting : contactT.form.submitButton}
+          {whatsappUrl && !content.formAction && <p className="contact-form-note">{lang === 'es' ? 'Se abrirá WhatsApp con tu mensaje listo para enviar.' : 'WhatsApp will open with your message ready to send.'}</p>}
+          {status === 'error' && <p className="contact-form-error" role="alert"><strong>{contactT.form.errorTitle}</strong> — {errorMessage || contactT.form.errorMessage}</p>}
+          <button type="submit" className="btn-primary contact-submit" disabled={status === 'submitting'}>
+            {status === 'submitting'
+              ? contactT.form.submitting
+              : !content.formAction && whatsappUrl
+                ? (lang === 'es' ? 'Continuar en WhatsApp' : 'Continue in WhatsApp')
+                : contactT.form.submitButton}
+            <ArrowUpRight size={17} aria-hidden="true" />
           </button>
         </form>
       )}
-    </div>
+    </section>
   );
 };

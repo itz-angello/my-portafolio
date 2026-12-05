@@ -186,14 +186,12 @@ export const AboutPage: React.FC = () => {
           <p>{aboutT.lead}</p>
         </motion.header>
 
-        <div className="about-profile-grid">
+        <div className={`about-profile-grid${content.photo ? ' has-photo' : ' no-photo'}`}>
           {content.photo && <motion.figure initial={enter} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: 0.6, delay: 0.06 }} className="about-photo-frame">
             <img src={content.photo} alt={aboutT.photoAlt} width={720} height={900} loading="lazy" />
-            <figcaption>{aboutT.photoAlt}</figcaption>
           </motion.figure>}
 
           <motion.div initial={enter} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: 0.6, delay: 0.12 }} className="about-story">
-            <span className="about-story-index">01 / {aboutT.heading}</span>
             <h2>{aboutT.bio}</h2>
             <p>{aboutT.scrubText}</p>
             <p className="about-story-subnote">{aboutT.subnote}</p>

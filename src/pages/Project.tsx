@@ -54,7 +54,6 @@ export const ProjectPage: React.FC<ProjectPageProps> = ({ slug }) => {
 
       {project.image && <motion.figure initial={enter} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={revealTransition} className="project-case-cover">
         <img src={project.image} alt={`${project.name[lang]} — ${caseT.galleryAlt}`} width={1200} height={750} loading="lazy" />
-        <figcaption>{caseT.gallery} · 01</figcaption>
       </motion.figure>}
 
       {(project.caseStudy?.problem || project.caseStudy?.solution) && <section className="project-case-copy-grid" aria-label={`${caseT.problem} / ${caseT.solution}`}>

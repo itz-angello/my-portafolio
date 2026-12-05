@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { content } from '../content';
@@ -37,6 +37,26 @@ function isActive(itemHref: string, currentPage: Page): boolean {
 export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
   const { lang, toggleLang, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
+  }, [menuOpen]);
 
   const handleToggle = () => {
     const newLang = lang === 'en' ? 'es' : 'en';
@@ -49,6 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
   return (
     <header className="site-nav-header fixed top-3 z-50 flex justify-center pointer-events-none">
       <nav
+        ref={navRef}
         className="site-container site-nav pointer-events-auto relative flex items-center gap-2 rounded-full px-2 py-2"
         style={{
           background: 'var(--color-surface)',
@@ -67,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
         </a>
 
         {/* Nav links */}
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, currentPage);
             const label = t.nav[item.labelKey];
@@ -75,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
               <a
                 key={item.id}
                 href={item.href}
-                className="whitespace-nowrap rounded-full px-2 py-1.5 text-[0.7rem] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3 sm:text-sm"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-[0.7rem] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3 sm:text-sm"
                 style={
                   active
                     ? { background: 'var(--color-text)', color: 'var(--color-ink)' }
@@ -92,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
         {/* Language toggle */}
         <button
           onClick={handleToggle}
-          className="shrink-0 rounded-full px-2 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3 sm:text-sm"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:text-sm"
           style={{
             border: '1px solid var(--color-muted)',
             color: 'var(--color-soft)',
@@ -102,11 +123,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
           {lang === 'en' ? 'ES' : 'EN'}
         </button>
 
-        <div className="flex items-center gap-1 sm:hidden">
+        <div className="flex items-center gap-1 md:hidden">
           <button
             type="button"
+            ref={menuButtonRef}
             onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             aria-label={menuOpen ? (lang === 'es' ? 'Cerrar menú' : 'Close menu') : (lang === 'es' ? 'Abrir menú' : 'Open menu')}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-menu"
@@ -116,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
         </div>
 
         {menuOpen && (
-          <div id="mobile-primary-menu" className="absolute left-0 right-0 top-full mt-2 grid grid-cols-2 gap-1 rounded-2xl p-2 shadow-2xl sm:hidden" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-surface-2)' }}>
+          <div id="mobile-primary-menu" className="absolute left-0 right-0 top-full mt-2 grid grid-cols-2 gap-1 rounded-2xl p-2 shadow-2xl md:hidden" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-surface-2)' }}>
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href, currentPage);
               return (
@@ -124,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                   key={item.id}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl px-3 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                  className="flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   style={active ? { background: 'var(--color-text)', color: 'var(--color-ink)' } : { color: 'var(--color-soft)' }}
                   aria-current={active ? 'page' : undefined}
                 >

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Code2, Sparkles, Wrench } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { content, Skill, SkillCategory } from '../content';
@@ -36,7 +36,7 @@ export const Skills: React.FC = () => {
 
       <div className="workshop-controls" role="group" aria-label={t.skills.heading}>
         {filters.map((item) => (
-          <button key={item.id} type="button" onClick={() => setFilter(item.id)} aria-pressed={filter === item.id} className={`workshop-filter ${filter === item.id ? 'is-active' : ''}`}>
+          <button key={item.id} type="button" onClick={() => { setFilter(item.id); setSelected(null); }} aria-pressed={filter === item.id} className={`workshop-filter ${filter === item.id ? 'is-active' : ''}`}>
             {item.label}
           </button>
         ))}
@@ -62,24 +62,13 @@ export const Skills: React.FC = () => {
               <span className="workshop-tool-name">{skill.name}</span>
               <span className="workshop-tool-category">{categoryLabels[skill.group]}</span>
               <span className="workshop-tool-note">{skill.note[lang]}</span>
+              {selected?.id === skill.id && <span className="workshop-tool-details">{skill.details[lang]}</span>}
               <span className="workshop-tool-slot" aria-hidden="true" />
             </motion.button>
           ))}
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {selected && (
-          <motion.div key={selected.id} initial={reduceMotion ? false : { opacity: 0, height: 0, y: 10 }} animate={{ opacity: 1, height: 'auto', y: 0 }} exit={{ opacity: 0, height: 0, y: -8 }} transition={{ duration: 0.3 }} className="workshop-detail">
-            <div>
-              <span className="workshop-detail-category">{categoryLabels[selected.group]}</span>
-              <h3>{selected.name}</h3>
-            </div>
-            <p>{selected.details[lang]}</p>
-            <button type="button" onClick={() => setSelected(null)} className="workshop-close">{t.skills.closeDetail}</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };
