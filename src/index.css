@@ -779,7 +779,7 @@ body::before {
 /* =============================================
    CERTIFICATES — ROTATING SPIRAL GALLERY
    ============================================= */
-.certificate-page { padding: calc(var(--menu-height) + 2.25rem) var(--site-gutter) clamp(4rem, 10vw, 8rem); color: var(--color-text); }
+.certificate-page { padding: calc(var(--menu-height) + 1.5rem) var(--site-gutter) clamp(4rem, 10vw, 8rem); color: var(--color-text); }
 .certificate-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
 .certificate-page-header h1 { font-size: clamp(1.35rem, 2vw, 2rem); letter-spacing: -.035em; text-transform: uppercase; }
 .certificate-instructions { margin-top: .45rem; color: var(--color-muted); font-family: var(--font-mono); font-size: .65rem; letter-spacing: .025em; }
