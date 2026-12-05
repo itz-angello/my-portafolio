@@ -137,6 +137,9 @@ export const CertificatesPage: React.FC = () => {
               <h2 id="certificate-dialog-title">{selectedCertificate.title[lang]}</h2>
               <p className="certificate-dialog-date">{selectedCertificate.date[lang]}</p>
               <p className="certificate-dialog-summary">{selectedCertificate.summary[lang]}</p>
+              {selectedCertificate.credentialId && (
+                <p className="certificate-dialog-id">{lang === 'es' ? 'Identificación' : 'Credential ID'}: {selectedCertificate.credentialId}</p>
+              )}
               {selectedCertificate.documentUrl?.endsWith('.pdf') && (
                 <a className="certificate-dialog-pdf" href={selectedCertificate.documentUrl} target="_blank" rel="noopener noreferrer">
                   {lang === 'es' ? 'Abrir PDF original' : 'Open original PDF'}

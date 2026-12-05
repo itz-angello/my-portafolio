@@ -12,6 +12,7 @@ export interface Certificate {
   category: 'diploma' | 'certificate';
   image?: string;
   highResolutionImage?: string;
+  credentialId?: string;
   documentUrl?: string;
   verificationUrl?: string;
 }
@@ -81,6 +82,7 @@ export const certificates: Certificate[] = [
     category: 'diploma',
     image: '/certificates/diploma-preview.png',
     highResolutionImage: '/certificates/diploma-preview-hd.png',
+    credentialId: 'RSB-5249468',
     documentUrl: '/certificates/diploma-angel-chacon.pdf',
   },
 ];
