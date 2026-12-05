@@ -1,16 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { certificates } from '../content/certificates';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { certificates, type Certificate } from '../content/certificates';
 import { useLanguage } from '../context/LanguageContext';
 
 export const CertificatesPage: React.FC = () => {
   const { lang } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const filteredCertificates = certificates;
   const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
   const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
+  const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
 
   const moveSelection = (direction: number) => {
     setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
@@ -37,6 +40,16 @@ export const CertificatesPage: React.FC = () => {
     return () => stage.removeEventListener('wheel', handleWheel);
   }, [filteredCertificates.length]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selectedCertificate && dialog && !dialog.open) dialog.showModal();
+  }, [selectedCertificate]);
+
+  const closeDialog = () => {
+    if (dialogRef.current?.open) dialogRef.current.close();
+    setSelectedCertificate(null);
+  };
+
   return (
     <section className="site-container site-page certificate-page" aria-label={lang === 'es' ? 'Diplomas y certificados' : 'Diplomas and certificates'}>
       <div
@@ -53,13 +66,10 @@ export const CertificatesPage: React.FC = () => {
             const signedOffset = offset > filteredCertificates.length / 2 ? offset - filteredCertificates.length : offset;
             const distance = Math.abs(signedOffset);
             const cardClass = distance === 0 ? 'is-active' : distance === 1 ? 'is-near' : 'is-far';
-            const fileUrl = certificate.documentUrl ?? certificate.image ?? '#';
             return (
-              <a
+              <button
                 key={certificate.id}
-                href={fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                type="button"
                 className={`certificate-orbit-card ${cardClass}`}
                 style={{
                   '--certificate-angle': `${signedOffset * 20}deg`,
@@ -67,7 +77,7 @@ export const CertificatesPage: React.FC = () => {
                 } as React.CSSProperties}
                 aria-label={`${openLabel}: ${certificate.title[lang]}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => { setActiveIndex(index); setSelectedCertificate(certificate); }}
               >
                 <img
                   src={certificate.image}
@@ -75,7 +85,12 @@ export const CertificatesPage: React.FC = () => {
                   loading="eager"
                   decoding="async"
                 />
-              </a>
+                <span className="certificate-card-caption">
+                  <small>{certificate.institution?.[lang]}</small>
+                  <strong>{certificate.title[lang]}</strong>
+                  <span>{certificate.date[lang]}</span>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -98,6 +113,39 @@ export const CertificatesPage: React.FC = () => {
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
+      <dialog
+        ref={dialogRef}
+        className="certificate-dialog"
+        aria-labelledby="certificate-dialog-title"
+        onClose={() => setSelectedCertificate(null)}
+        onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}
+      >
+        {selectedCertificate && (
+          <article className="certificate-dialog-content">
+            <button type="button" className="certificate-dialog-close" onClick={closeDialog} aria-label={closeLabel}>
+              <X size={20} aria-hidden="true" />
+            </button>
+            <div className="certificate-dialog-image-wrap">
+              <img
+                className="certificate-dialog-image"
+                src={selectedCertificate.highResolutionImage ?? selectedCertificate.image}
+                alt={`${selectedCertificate.title[lang]} — ${lang === 'es' ? 'diploma completo' : 'full certificate'}`}
+              />
+            </div>
+            <div className="certificate-dialog-info">
+              <p className="certificate-dialog-institution">{selectedCertificate.institution?.[lang]}</p>
+              <h2 id="certificate-dialog-title">{selectedCertificate.title[lang]}</h2>
+              <p className="certificate-dialog-date">{selectedCertificate.date[lang]}</p>
+              <p className="certificate-dialog-summary">{selectedCertificate.summary[lang]}</p>
+              {selectedCertificate.documentUrl?.endsWith('.pdf') && (
+                <a className="certificate-dialog-pdf" href={selectedCertificate.documentUrl} target="_blank" rel="noopener noreferrer">
+                  {lang === 'es' ? 'Abrir PDF original' : 'Open original PDF'}
+                </a>
+              )}
+            </div>
+          </article>
+        )}
+      </dialog>
     </section>
   );
 };
