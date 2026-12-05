@@ -20,7 +20,7 @@ export const CertificatesPage: React.FC = () => {
   const activeCertificate = filteredCertificates[activeIndex];
 
   const moveSelection = (direction: number) => {
-    setActiveIndex((index) => Math.max(0, Math.min(filteredCertificates.length - 1, index + direction)));
+    setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
   };
 
   useEffect(() => {
@@ -33,15 +33,19 @@ export const CertificatesPage: React.FC = () => {
       if (Math.abs(delta) < 18) return;
 
       const direction = delta > 0 ? 1 : -1;
-      const canMove = direction > 0
-        ? activeIndex < filteredCertificates.length - 1
-        : activeIndex > 0;
-      if (!canMove) return;
-
-      event.preventDefault();
       const now = performance.now();
       if (now - lastWheelAtRef.current < 250) return;
       lastWheelAtRef.current = now;
+
+      const atBoundary = direction > 0
+        ? activeIndex === filteredCertificates.length - 1
+        : activeIndex === 0;
+      if (atBoundary) {
+        setActiveIndex(direction > 0 ? 0 : filteredCertificates.length - 1);
+        return;
+      }
+
+      event.preventDefault();
       moveSelection(direction);
     };
 
@@ -114,7 +118,8 @@ export const CertificatesPage: React.FC = () => {
           onKeyDown={handleKeyDown}
         >
           {filteredCertificates.map((certificate, index) => {
-            const signedOffset = index - activeIndex;
+            const offset = (index - activeIndex + filteredCertificates.length) % filteredCertificates.length;
+            const signedOffset = offset > filteredCertificates.length / 2 ? offset - filteredCertificates.length : offset;
             const distance = Math.abs(signedOffset);
             const scale = distance === 0 ? 1 : Math.max(.56, .85 - (distance - 1) * .1);
             const opacity = distance === 0 ? 1 : Math.max(.1, .7 - (distance - 1) * .18);
@@ -178,7 +183,7 @@ export const CertificatesPage: React.FC = () => {
           className="certificate-side-arrow is-previous"
           onClick={() => moveSelection(-1)}
           aria-label={previousLabel}
-          disabled={activeIndex === 0}
+          disabled={filteredCertificates.length < 2}
         >
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
@@ -187,7 +192,7 @@ export const CertificatesPage: React.FC = () => {
           className="certificate-side-arrow is-next"
           onClick={() => moveSelection(1)}
           aria-label={nextLabel}
-          disabled={activeIndex === filteredCertificates.length - 1}
+          disabled={filteredCertificates.length < 2}
         >
           <ChevronRight size={20} aria-hidden="true" />
         </button>
