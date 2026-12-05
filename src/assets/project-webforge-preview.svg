@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Vista previa de WebForge</title>
+  <desc id="desc">Página de inicio de WebForge con navegación, presentación y enlaces de contacto.</desc>
+  <rect width="1200" height="760" fill="#f5f5f4"/>
+  <rect width="1200" height="68" fill="#fff"/>
+  <path d="M0 68h1200" stroke="#dededc"/>
+  <rect x="42" y="17" width="34" height="34" rx="9" fill="#17191d"/>
+  <path d="M49 39l5-12 5 10 5-10 5 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="86" y="41" fill="#17191d" font-family="Arial,sans-serif" font-size="20" font-weight="700">Web<tspan fill="#3478ff">Forge</tspan></text>
+  <g fill="#17191d" font-family="Arial,sans-serif" font-size="15" font-weight="600">
+    <text x="380" y="40">Servicios</text><text x="472" y="40">Trabajos</text><text x="560" y="40">Proceso</text><text x="645" y="40">Preguntas</text>
+  </g>
+  <rect x="874" y="9" width="286" height="50" rx="9" fill="#17191d"/>
+  <text x="897" y="40" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="600">contacto.webforge@gmail.com</text>
+  <rect x="449" y="154" width="302" height="34" rx="17" fill="#fff" stroke="#dfdfdd"/>
+  <circle cx="468" cy="171" r="4" fill="#b4ed24"/>
+  <text x="483" y="176" fill="#777" font-family="Arial,sans-serif" font-size="13">Diseño web para negocios en Guatemala</text>
+  <text x="600" y="255" text-anchor="middle" fill="#999" font-family="Arial,sans-serif" font-size="48" font-weight="500" letter-spacing="-1.5">Tu negocio con página web</text>
+  <text x="600" y="309" text-anchor="middle" fill="#17191d" font-family="Arial,sans-serif" font-size="49" font-weight="600" letter-spacing="-1.5">Profesional en 7 días.</text>
+  <g fill="#777" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">
+    <text x="600" y="352">Diseñamos páginas web modernas, claras y rápidas para que tus</text>
+    <text x="600" y="373">clientes encuentren tus servicios y te escriban directamente a</text>
+    <text x="600" y="394">WhatsApp. Sin enredos técnicos.</text>
+  </g>
+  <rect x="391" y="443" width="248" height="48" rx="24" fill="#17191d"/>
+  <text x="515" y="473" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="14">contacto.webforge@gmail.com</text>
+  <rect x="652" y="443" width="144" height="48" rx="24" fill="#fff" stroke="#dededc"/>
+  <text x="724" y="473" text-anchor="middle" fill="#17191d" font-family="Arial,sans-serif" font-size="14">Ver trabajos  →</text>
+  <g fill="#929292" font-family="Arial,sans-serif" font-size="14" font-weight="600">
+    <text x="145" y="640">◆  Restaurantes</text><text x="355" y="640">⬡  Clínicas</text><text x="520" y="640">≈  Comercios</text><text x="690" y="640">⊙  Bufetes</text><text x="852" y="640">▲  Talleres</text><text x="1010" y="640">▰  Servicios</text>
+  </g>
+</svg>

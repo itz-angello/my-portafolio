@@ -1,3 +1,5 @@
+import webforgePreview from '../assets/project-webforge-preview.svg';
+
 export type ProjectLanguage = 'en' | 'es';
 
 export interface LocalizedText {
@@ -49,6 +51,11 @@ export const projects: Project[] = [
     },
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'SEO'],
     url: 'https://webforge-rosy.vercel.app/',
+    image: webforgePreview,
+    imageAlt: {
+      en: 'WebForge homepage preview',
+      es: 'Vista previa de la página de inicio de WebForge',
+    },
   },
   {
     slug: 'chapinstock',
