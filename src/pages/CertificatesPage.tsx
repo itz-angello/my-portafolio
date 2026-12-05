@@ -3,6 +3,13 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { certificates, type Certificate } from '../content/certificates';
 import { useLanguage } from '../context/LanguageContext';
 
+const codeRainStreams = [
+  { left: '7%', delay: '-7s', duration: '27s', code: "const learning = true;\nif (learning) {\n  keepBuilding();\n}\n// verified: 2026" },
+  { left: '30%', delay: '-18s', duration: '31s', code: "function earn(skill) {\n  return practice(skill);\n}\nconst progress = 'ongoing';" },
+  { left: '70%', delay: '-12s', duration: '29s', code: "const credentials = [\n  'HTML', 'CSS', 'AI'\n];\ncredentials.forEach(learn);" },
+  { left: '92%', delay: '-22s', duration: '33s', code: "while (curious) {\n  study();\n  create();\n}\n// next: more" },
+];
+
 export const CertificatesPage: React.FC = () => {
   const { lang } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -100,6 +107,21 @@ export const CertificatesPage: React.FC = () => {
 
   return (
     <section className="site-container site-page certificate-page" aria-label={lang === 'es' ? 'Diplomas y certificados' : 'Diplomas and certificates'}>
+      <div className="certificate-code-rain" aria-hidden="true">
+        {codeRainStreams.map((stream, index) => (
+          <pre
+            key={index}
+            className="certificate-code-rain-column"
+            style={{
+              '--code-left': stream.left,
+              '--code-delay': stream.delay,
+              '--code-duration': stream.duration,
+            } as React.CSSProperties}
+          >
+            {stream.code}
+          </pre>
+        ))}
+      </div>
       <div
         ref={stageRef}
         className="certificate-coverflow-stage"

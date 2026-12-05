@@ -777,9 +777,17 @@ body::before {
 }
 
 /* =============================================
-   CERTIFICATES — ROTATING SPIRAL GALLERY
+   CERTIFICATES — 3D COVERFLOW GALLERY
    ============================================= */
-.certificate-page { display: grid; min-height: 100svh; align-content: center; gap: .35rem; padding: calc(var(--menu-height) + .35rem) 0 .65rem; color: var(--color-text); overflow-x: clip; }
+.certificate-page { position: relative; isolation: isolate; display: grid; min-height: 100svh; align-content: center; gap: .35rem; padding: calc(var(--menu-height) + .35rem) 0 .65rem; color: var(--color-text); overflow-x: clip; }
+.certificate-code-rain { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.certificate-code-rain-column { position: absolute; top: -110%; left: var(--code-left); margin: 0; color: color-mix(in srgb, var(--color-accent) 78%, var(--color-ember-hot)); font-family: var(--font-mono); font-size: .58rem; font-weight: 400; line-height: 1.9; letter-spacing: .025em; white-space: pre; opacity: 0; animation: certificate-code-fall var(--code-duration) linear var(--code-delay) infinite; }
+@keyframes certificate-code-fall {
+  0% { transform: translateY(-105%); opacity: 0; }
+  14%, 84% { opacity: .13; }
+  100% { transform: translateY(calc(100svh + 110%)); opacity: 0; }
+}
+.certificate-coverflow-stage, .certificate-coverflow-details, .certificate-coverflow-count { position: relative; z-index: 1; }
 .certificate-coverflow-stage { --card-step: clamp(190px, 15vw, 220px); position: relative; width: 100vw; height: clamp(264px, calc(30vw + 14px), 389px); margin: 0 0 0 calc(50% - 50vw); overflow: hidden; perspective: 1200px; perspective-origin: 50% 50%; touch-action: pan-y; cursor: grab; user-select: none; outline: none; }
 .certificate-coverflow-stage:active { cursor: grabbing; }
 .certificate-coverflow-track:focus-visible { outline: none !important; }
@@ -825,6 +833,7 @@ body::before {
 
 @media (max-width: 640px) {
   .certificate-coverflow-stage { --card-step: 104px; perspective: 1000px; }
+  .certificate-code-rain-column:nth-child(2), .certificate-code-rain-column:nth-child(3) { display: none; }
   .certificate-coverflow-card { border-radius: .85rem; }
   .certificate-side-arrow { width: 2.3rem; height: 2.3rem; }
   .certificate-side-arrow.is-previous { left: .45rem; }
@@ -838,6 +847,7 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .certificate-code-rain-column { animation: none; opacity: .07; transform: none; }
   .certificate-coverflow-card { transform: translate(-50%, -50%) translateX(calc(var(--card-offset-index) * var(--card-step))) scale(var(--card-scale)); transition: none !important; }
   .certificate-side-arrow { transition: none; }
 }
