@@ -14,6 +14,7 @@ export const CertificatesPage: React.FC = () => {
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
   const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
   const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
+  const activeCertificate = filteredCertificates[activeIndex];
 
   const moveSelection = (direction: number) => {
     setActiveIndex((index) => (index + direction + filteredCertificates.length) % filteredCertificates.length);
@@ -113,6 +114,12 @@ export const CertificatesPage: React.FC = () => {
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
+      {activeCertificate && (
+        <div className="certificate-active-caption" aria-live="polite">
+          <p>{activeCertificate.institution?.[lang]} · {activeCertificate.date[lang]}</p>
+          <strong>{activeCertificate.title[lang]}</strong>
+        </div>
+      )}
       <dialog
         ref={dialogRef}
         className="certificate-dialog"
