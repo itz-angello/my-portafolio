@@ -100,7 +100,7 @@ export const CertificatesPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className={`certificate-orbit-card ${cardClass}`}
                 style={{
-                  '--certificate-angle': `${signedOffset * 13}deg`,
+                  '--certificate-angle': `${signedOffset * 16}deg`,
                   '--certificate-lift': `${Math.abs(signedOffset) * 2}px`,
                 } as React.CSSProperties}
                 aria-label={`${openLabel}: ${certificate.title[lang]}`}
@@ -113,6 +113,10 @@ export const CertificatesPage: React.FC = () => {
                   loading="eager"
                   decoding="async"
                 />
+                <span className="certificate-card-caption">
+                  <small>{certificate.date[lang]} · {filterLabels[certificate.category]}</small>
+                  <strong>{certificate.title[lang]}</strong>
+                </span>
                 {certificate.category === 'diploma' && <span className="certificate-file-type">PDF</span>}
               </a>
             );
