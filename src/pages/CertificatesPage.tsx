@@ -22,7 +22,7 @@ export const CertificatesPage: React.FC = () => {
   const filteredCertificates = certificates;
   const previousLabel = lang === 'es' ? 'Reconocimiento anterior' : 'Previous recognition';
   const nextLabel = lang === 'es' ? 'Siguiente reconocimiento' : 'Next recognition';
-  const openLabel = lang === 'es' ? 'Abrir documento' : 'Open document';
+  const openLabel = lang === 'es' ? 'Ver detalles' : 'View details';
   const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
   const activeCertificate = filteredCertificates[activeIndex];
 
@@ -166,11 +166,11 @@ export const CertificatesPage: React.FC = () => {
                   '--card-opacity': opacity,
                   '--card-layer': 20 - distance,
                 } as React.CSSProperties}
-                aria-label={`${index === activeIndex ? openLabel : (lang === 'es' ? 'Seleccionar' : 'Select')}: ${certificate.title[lang]}`}
+                aria-label={`${openLabel}: ${certificate.title[lang]}`}
                 onClick={() => {
                   if (suppressClickRef.current) return;
-                  if (index !== activeIndex) setActiveIndex(index);
-                  else setSelectedCertificate(certificate);
+                  setActiveIndex(index);
+                  setSelectedCertificate(certificate);
                 }}
               >
                 {imageUrl ? (
@@ -245,22 +245,39 @@ export const CertificatesPage: React.FC = () => {
                   className="certificate-dialog-image"
                   src={selectedCertificate.highResolutionImage ?? selectedCertificate.image}
                   alt={`${selectedCertificate.title[lang]} — ${lang === 'es' ? 'diploma completo' : 'full certificate'}`}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                 />
               ) : (
                 <p className="certificate-dialog-placeholder">{selectedCertificate.title[lang]}</p>
               )}
             </div>
             <div className="certificate-dialog-info">
-              <p className="certificate-dialog-institution">{selectedCertificate.institution?.[lang]}</p>
+              <p className="certificate-dialog-institution">{selectedCertificate.institution?.[lang] ?? (lang === 'es' ? 'Emisor no especificado' : 'Issuer not specified')}</p>
               <h2 id="certificate-dialog-title">{selectedCertificate.title[lang]}</h2>
+              <p className="certificate-dialog-kind">
+                {selectedCertificate.category === 'diploma'
+                  ? (lang === 'es' ? 'Badge' : 'Badge')
+                  : (lang === 'es' ? 'Certificado' : 'Certificate')}
+              </p>
               <p className="certificate-dialog-date">{selectedCertificate.date[lang]}</p>
               <p className="certificate-dialog-summary">{selectedCertificate.summary[lang]}</p>
               {selectedCertificate.credentialId && (
                 <p className="certificate-dialog-id">{lang === 'es' ? 'Identificación' : 'Credential ID'}: {selectedCertificate.credentialId}</p>
               )}
-              {selectedCertificate.documentUrl?.endsWith('.pdf') && (
-                <a className="certificate-dialog-pdf" href={selectedCertificate.documentUrl} target="_blank" rel="noopener noreferrer">
-                  {lang === 'es' ? 'Abrir PDF original' : 'Open original PDF'}
+              {selectedCertificate.documentUrl && (
+                <a
+                  className="certificate-dialog-pdf"
+                  href={selectedCertificate.documentUrl.endsWith('.pdf')
+                    ? selectedCertificate.documentUrl
+                    : selectedCertificate.highResolutionImage ?? selectedCertificate.documentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {selectedCertificate.documentUrl.endsWith('.pdf')
+                    ? (lang === 'es' ? 'Abrir diploma PDF' : 'Open diploma PDF')
+                    : (lang === 'es' ? 'Abrir imagen HD' : 'Open HD image')}
                 </a>
               )}
             </div>

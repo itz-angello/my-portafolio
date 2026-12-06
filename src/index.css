@@ -793,11 +793,12 @@ body::before {
 .certificate-coverflow-track:focus-visible { outline: none !important; }
 .certificate-coverflow-track:focus-visible .certificate-coverflow-card[aria-selected="true"] { outline: 2px solid var(--color-ember-hot); outline-offset: 4px; }
 .certificate-coverflow-track { position: absolute; inset: 0; transform-style: preserve-3d; }
-.certificate-side-arrow { position: absolute; z-index: 4; top: 50%; display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border: 1px solid color-mix(in srgb, var(--color-muted) 48%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--color-surface) 86%, transparent); color: var(--color-text); box-shadow: 0 .5rem 1.25rem rgb(0 0 0 / 18%); transform: translateY(-50%); transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+.certificate-side-arrow { position: absolute; z-index: 30; top: 50%; display: grid; width: 3.2rem; height: 3.2rem; place-items: center; border: 1px solid var(--color-ember-hot); border-radius: 50%; background: var(--color-surface-2); color: var(--color-ember-hot); box-shadow: 0 .5rem 1.25rem rgb(0 0 0 / 35%); transform: translateY(-50%); transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
 .certificate-side-arrow.is-previous { left: clamp(.65rem, 3vw, 2rem); }
 .certificate-side-arrow.is-next { right: clamp(.65rem, 3vw, 2rem); }
-.certificate-side-arrow:hover { border-color: var(--color-ember); background: var(--color-surface-2); color: var(--color-ember-hot); }
-.certificate-side-arrow:disabled { cursor: default; opacity: .4; }
+.certificate-side-arrow:hover { border-color: var(--color-ember-hot); background: var(--color-ember-hot); color: var(--color-ink); transform: translateY(-50%) scale(1.06); }
+.certificate-side-arrow:focus-visible { outline: 3px solid var(--color-text); outline-offset: 3px; }
+.certificate-side-arrow:disabled { cursor: default; opacity: .65; }
 .certificate-coverflow-card { --card-rotation: 0deg; position: absolute; z-index: var(--card-layer); top: 50%; left: 50%; display: block; width: clamp(200px, 24vw, 300px); aspect-ratio: 4 / 5; overflow: hidden; padding: 0; border: 1px solid transparent; border-radius: 1rem; background: var(--color-surface); color: var(--color-text); box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 30%); backface-visibility: hidden; transform: translate(-50%, -50%) translateX(calc(var(--card-offset-index) * var(--card-step))) translateZ(var(--card-depth)) rotateY(var(--card-rotation)) scale(var(--card-scale)); transform-origin: center; opacity: var(--card-opacity); transition: transform .45s cubic-bezier(.2, .75, .25, 1), opacity .42s ease, border-color .2s ease; cursor: pointer; }
 .certificate-coverflow-card[aria-selected="true"] { z-index: 20; border-color: var(--color-ember-hot); }
 .certificate-coverflow-card:focus-visible { outline: 3px solid var(--color-ember-hot); outline-offset: 4px; }
@@ -821,11 +822,12 @@ body::before {
 .certificate-dialog-close { position: absolute; z-index: 2; top: .8rem; right: .8rem; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / 28%); border-radius: 50%; background: rgb(10 12 13 / 78%); color: white; }
 .certificate-dialog-close:hover { background: var(--color-ember); }
 .certificate-dialog-image-wrap { display: grid; min-height: 22rem; place-items: center; padding: 1.5rem; background: #111416; }
-.certificate-dialog-image { display: block; width: 100%; max-height: 76svh; object-fit: contain; image-rendering: auto; }
+.certificate-dialog-image { display: block; width: 100%; max-height: 82svh; object-fit: contain; image-rendering: auto; }
 .certificate-dialog-placeholder { color: var(--color-text); font-size: 1.2rem; }
 .certificate-dialog-info { display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: clamp(1.5rem, 4vw, 3rem); }
 .certificate-dialog-institution { margin: 0; color: var(--color-ember-hot); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 .certificate-dialog-info h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.08; }
+.certificate-dialog-kind { width: fit-content; margin: 0; padding: .28rem .6rem; border: 1px solid color-mix(in srgb, var(--color-ember-hot) 42%, transparent); border-radius: 999px; color: var(--color-ember-hot); font-size: .7rem; line-height: 1.2; }
 .certificate-dialog-date, .certificate-dialog-summary, .certificate-dialog-id { margin: 0; color: var(--color-muted); line-height: 1.6; }
 .certificate-dialog-date { color: var(--color-text); font-weight: 600; }
 .certificate-dialog-id { font-size: .82rem; }
@@ -835,13 +837,13 @@ body::before {
   .certificate-coverflow-stage { --card-step: 104px; perspective: 1000px; }
   .certificate-code-rain-column:nth-child(2), .certificate-code-rain-column:nth-child(3) { display: none; }
   .certificate-coverflow-card { border-radius: .85rem; }
-  .certificate-side-arrow { width: 2.3rem; height: 2.3rem; }
+  .certificate-side-arrow { width: 2.8rem; height: 2.8rem; }
   .certificate-side-arrow.is-previous { left: .45rem; }
   .certificate-side-arrow.is-next { right: .45rem; }
   .certificate-dialog { width: calc(100vw - 1rem); max-height: 94svh; }
   .certificate-dialog-content { grid-template-columns: 1fr; }
   .certificate-dialog-image-wrap { min-height: 0; padding: 3.5rem 1rem 1rem; }
-  .certificate-dialog-image { max-height: 48svh; }
+  .certificate-dialog-image { max-height: 62svh; }
   .certificate-dialog-info { gap: .55rem; padding: 1.25rem 1.5rem 1.5rem; }
   .certificate-coverflow-details { padding: 0 .75rem; }
 }
