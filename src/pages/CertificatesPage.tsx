@@ -200,33 +200,25 @@ export const CertificatesPage: React.FC = () => {
             );
           })}
         </div>
-        <button
-          type="button"
-          className="certificate-side-arrow is-previous"
-          onClick={() => moveSelection(-1)}
-          aria-label={previousLabel}
-          disabled={filteredCertificates.length < 2}
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="certificate-side-arrow is-next"
-          onClick={() => moveSelection(1)}
-          aria-label={nextLabel}
-          disabled={filteredCertificates.length < 2}
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
       </div>
       {activeCertificate && (
         <div className="certificate-coverflow-details" aria-live="polite">
           <p>{activeCertificate.institution?.[lang] ?? (lang === 'es' ? 'Emisor no especificado' : 'Issuer not specified')} · {activeCertificate.date[lang]}</p>
         </div>
       )}
-      <p className="certificate-coverflow-count" role="status" aria-live="polite" aria-label={lang === 'es' ? `Certificado ${activeIndex + 1} de ${filteredCertificates.length}` : `Certificate ${activeIndex + 1} of ${filteredCertificates.length}`}>
-        {activeIndex + 1} / {filteredCertificates.length}
-      </p>
+      <div className="certificate-coverflow-controls">
+        <button type="button" className="certificate-side-arrow" onClick={() => moveSelection(-1)} aria-label={previousLabel}>
+          <ChevronLeft size={18} aria-hidden="true" />
+          <span>{lang === 'es' ? 'Anterior' : 'Previous'}</span>
+        </button>
+        <p className="certificate-coverflow-count" role="status" aria-live="polite" aria-label={lang === 'es' ? `Certificado ${activeIndex + 1} de ${filteredCertificates.length}` : `Certificate ${activeIndex + 1} of ${filteredCertificates.length}`}>
+          {activeIndex + 1} / {filteredCertificates.length}
+        </p>
+        <button type="button" className="certificate-side-arrow" onClick={() => moveSelection(1)} aria-label={nextLabel}>
+          <span>{lang === 'es' ? 'Siguiente' : 'Next'}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </div>
       <dialog
         ref={dialogRef}
         className="certificate-dialog"
