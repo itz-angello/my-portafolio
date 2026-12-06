@@ -4,7 +4,7 @@ Portafolio bilingüe de **Angel Chacón, desarrollador full stack en Guatemala**
 
 ## Tecnologías
 
-React 19, TypeScript, Vite, Tailwind CSS 4, Framer Motion y Lucide React.
+React 19, TypeScript, Vite, Tailwind CSS 4, Framer Motion, Lucide React y Simple Icons.
 
 ## Requisitos
 
@@ -68,6 +68,21 @@ texts: {
 ```
 
 Los nombres y descripciones de proyectos se editan en `src/content/projects.ts`.
+
+## Agregar una habilidad
+
+Añade la habilidad a `skills` en `src/content/skills.ts`. Cada elemento contiene un `id` único, nombre, categoría (`languages`, `tools` o `craft`), icono, resumen, descripción y los `id` de sus nodos relacionados. `shortName` permite usar una etiqueta corta en el nodo y es opcional. `usage` también es opcional: omítelo cuando no haya un nivel definido.
+
+Para agregar un logo de Simple Icons, importa solo el icono necesario desde `simple-icons` en `src/components/Skills.tsx` y añádelo a `brandIcons` con el identificador usado por el campo `icon`:
+
+```tsx
+import { siAstro } from 'simple-icons';
+
+// En brandIcons:
+astro: [siAstro],
+```
+
+Después usa `icon: 'astro'` en el dato de la habilidad. Los iconos se empaquetan localmente; no se solicitan a un CDN en tiempo de ejecución. Para una habilidad sin logo de marca, añade su valor al tipo `SkillIcon` y el icono de Lucide correspondiente al mapa `lucideIcons` en `Skills.tsx`. Incluye en `related` los `id` existentes que tengan una relación directa y actualiza también sus listas para que las conexiones se vean en ambos sentidos.
 
 ## Cambiar la imagen de la pieza de cierre
 

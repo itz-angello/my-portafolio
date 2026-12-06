@@ -5,21 +5,14 @@
 
 export type Language = 'en' | 'es';
 import { projects, type Project } from './content/projects';
+import { skills } from './content/skills';
+import type { Skill } from './content/skills';
+
+export type { Skill, SkillCategory } from './content/skills';
 
 export interface LocalizedString {
   en: string;
   es: string;
-}
-
-export type SkillCategory = 'languages' | 'tools' | 'craft';
-
-export interface Skill {
-  id: string;
-  name: string;
-  group: SkillCategory;
-  level: string;
-  note: LocalizedString;
-  details: LocalizedString;
 }
 
 export interface Service {
@@ -145,6 +138,11 @@ export interface SiteContent {
         closeDetail: string;
         workshopTitle: string;
         workshopDescription: string;
+        dragHint: string;
+        indexTitle: string;
+        relatedNodes: string;
+        usageLabel: string;
+        selectSkill: string;
         categories: { languages: string; tools: string; craft: string };
       };
       certificates: {
@@ -386,6 +384,11 @@ export const content: SiteContent = {
         closeDetail: "Close details",
         workshopTitle: "Tools of the workshop",
         workshopDescription: "The languages, tools, and practices I use to design and build for the web.",
+        dragHint: "Drag a node",
+        indexTitle: "Skill index · A–Z",
+        relatedNodes: "Related nodes",
+          usageLabel: "Usage level",
+        selectSkill: "Select skill",
         categories: { languages: "Languages", tools: "Tools", craft: "Craft" },
       },
       certificates: {
@@ -607,6 +610,11 @@ export const content: SiteContent = {
         closeDetail: "Cerrar detalles",
         workshopTitle: "Herramientas del taller",
         workshopDescription: "Lenguajes, herramientas y prácticas que uso para diseñar y construir para la web.",
+        dragHint: "Arrastra un nodo",
+        indexTitle: "Índice de habilidades · A–Z",
+        relatedNodes: "Nodos relacionados",
+        usageLabel: "Nivel de uso",
+        selectSkill: "Seleccionar habilidad",
         categories: { languages: "Lenguajes", tools: "Herramientas", craft: "Oficio" },
       },
       certificates: {
@@ -657,148 +665,7 @@ export const content: SiteContent = {
 
   projects,
 
-  skills: [
-    {
-      id: "html",
-      name: "HTML5",
-      group: "languages",
-      level: "Semantic & A11y",
-      note: {
-        en: "Accessible page structure, semantic landmarks, and SEO optimization.",
-        es: "Estructura semántica, accesibilidad web (WCAG) y optimización SEO.",
-      },
-      details: {
-        en: "Writing clean, semantic HTML ensures that screen readers, search engine crawlers, and modern browsers parse every page accurately without unnecessary bloat.",
-        es: "El uso de HTML semántico y limpio garantiza accesibilidad para lectores de pantalla, indexación óptima en buscadores y compatibilidad universal.",
-      },
-    },
-    {
-      id: "css",
-      name: "CSS / Tailwind",
-      group: "languages",
-      level: "Modern & Fluid",
-      note: {
-        en: "Tailwind CSS, fluid clamp() typography, CSS Grid, and custom animations.",
-        es: "Tailwind CSS, tipografía fluida clamp(), CSS Grid y animaciones personalizadas.",
-      },
-      details: {
-        en: "Specialized in crafting custom layouts with Tailwind CSS, leveraging modern CSS features like container queries, fluid clamp math, and dark mode theming.",
-        es: "Especialista en interfaces modernas con Tailwind CSS, aprovechando tipografía fluida, variables CSS nativas y diseño adaptable para modo oscuro.",
-      },
-    },
-    {
-      id: "javascript",
-      name: "JavaScript",
-      group: "languages",
-      level: "ESNext Modern",
-      note: {
-        en: "Interactive client logic, async APIs, and modular modern ES code.",
-        es: "Lógica interactiva del cliente, APIs asíncronas y código ES moderno y modular.",
-      },
-      details: {
-        en: "Proficient in modern ES6+ standards, event-driven programming, DOM manipulation, and asynchronous REST fetch workflows.",
-        es: "Dominio de estándares modernos ES6+, programación orientada a eventos, manipulación del DOM y consumo eficiente de APIs.",
-      },
-    },
-    {
-      id: "typescript",
-      name: "TypeScript",
-      group: "languages",
-      level: "Type-Safe Architecture",
-      note: {
-        en: "Strict type safety, self-documenting code, and clean refactoring.",
-        es: "Tipado estricto, interfaces claras y código seguro para mantenimiento.",
-      },
-      details: {
-        en: "Using TypeScript prevents runtime regressions, provides rich autocomplete, and guarantees reliable contracts between components and data sources.",
-        es: "El tipado estricto evita errores en producción, acelera el desarrollo y asegura coherencia total en componentes y estructuras de datos.",
-      },
-    },
-    {
-      id: "react",
-      name: "React & Vite",
-      group: "languages",
-      level: "Component Architecture",
-      note: {
-        en: "Composable UI components, hooks, high-speed HMR, and lean bundling.",
-        es: "Componentes reutilizables, hooks, compilación ultrarrápida y empaquetado optimizado.",
-      },
-      details: {
-        en: "Building modular component systems with React and Vite. Focused on minimal re-renders, fast initial load times, and intuitive UI state.",
-        es: "Construcción de interfaces modulares con React y Vite, optimizando los ciclos de renderizado y tiempos de carga instantáneos.",
-      },
-    },
-    {
-      id: "git",
-      name: "Git",
-      group: "tools",
-      level: "Version Control",
-      note: {
-        en: "Clean commit history, branch management, and safe rollbacks.",
-        es: "Historial de cambios claro, gestión de ramas y respaldos seguros.",
-      },
-      details: {
-        en: "Carefully structured commits and organized branches ensure every project milestone is tracked, tested, and safely deployable.",
-        es: "Commits organizados y ramas de trabajo estructuradas que garantizan control total sobre cada avance y despliegue del proyecto.",
-      },
-    },
-    {
-      id: "github",
-      name: "GitHub",
-      group: "tools",
-      level: "CI/CD & Collaboration",
-      note: {
-        en: "Repository hosting, automated actions, and production deployment.",
-        es: "Alojamiento de código, automatizaciones y despliegues a producción.",
-      },
-      details: {
-        en: "Automated continuous deployment via Netlify and GitHub Pages, paired with code reviews and issue tracking.",
-        es: "Integración continua con plataformas como Netlify y GitHub Pages para publicar actualizaciones automáticamente sin caídas.",
-      },
-    },
-    {
-      id: "responsive",
-      name: "Responsive Design",
-      group: "craft",
-      level: "Mobile First",
-      note: {
-        en: "Pixel-perfect adaptation across phones, tablets, and desktop displays.",
-        es: "Adaptación milimétrica en teléfonos, tabletas y pantallas de escritorio.",
-      },
-      details: {
-        en: "Every interface is built mobile-first, ensuring high usability, touch-friendly targets, and seamless readability regardless of screen dimensions.",
-        es: "Diseño concebido primero para pantallas móviles, garantizando botones cómodos para el tacto y textos legibles en cualquier dispositivo.",
-      },
-    },
-    {
-      id: "restoration",
-      name: "Website Restoration",
-      group: "craft",
-      level: "Rebuilding & Modernizing",
-      note: {
-        en: "Reviving legacy or broken sites while preserving existing SEO value.",
-        es: "Modernización de sitios obsoletos o rotos conservando su posicionamiento.",
-      },
-      details: {
-        en: "Rescuing outdated websites: replacing unmaintained libraries, fixing mobile display issues, and bringing Lighthouse scores to 95+.",
-        es: "Rehabilitación de sitios antiguos: eliminación de dependencias pesadas, corrección de errores en móviles y optimización a más de 95 puntos en Lighthouse.",
-      },
-    },
-    {
-      id: "performance",
-      name: "Core Web Vitals",
-      group: "craft",
-      level: "Performance & SEO",
-      note: {
-        en: "Sub-second load times, image compression, and zero layout shifts (CLS).",
-        es: "Cargas en menos de un segundo, compresión de imágenes y estabilidad visual.",
-      },
-      details: {
-        en: "Speed directly impacts conversions. Every asset is optimized, SVGs are minified, and layout shifts are eliminated for smooth 60fps scrolling.",
-        es: "La velocidad influye directamente en las ventas. Optimizo recursos, comprimo gráficos y elimino saltos de página para una experiencia a 60fps.",
-      },
-    },
-  ],
+  skills,
 
   services: [
     {
