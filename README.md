@@ -129,3 +129,13 @@ Para añadir una captura, impórtala al inicio de `projects.ts`, por ejemplo `im
 ## Publicar
 
 Ejecuta `npm run build` y publica el contenido de `dist/` en tu proveedor de hosting. Para revisar el resultado localmente, ejecuta `npm run preview`.
+
+### Habilitar el formulario de contacto
+
+El formulario usa [Web3Forms](https://web3forms.com/) y solo se habilita cuando existe la variable pública `VITE_WEB3FORMS_KEY`.
+
+- En local, crea `.env.local` en la raíz del proyecto con `VITE_WEB3FORMS_KEY=tu_access_key`. Reinicia Vite después de cambiarla.
+- En Vercel, abre **Settings → Environment Variables**, agrega `VITE_WEB3FORMS_KEY` con tu access key y vuelve a desplegar el sitio.
+- No subas `.env.local` al repositorio. Ya está cubierto por las reglas actuales de `.gitignore`.
+
+El access key de Web3Forms determina el correo de destino desde su panel. El portafolio manda el nombre, el correo de respuesta y el mensaje a su API; no hace falta poner la dirección de destino en el formulario.

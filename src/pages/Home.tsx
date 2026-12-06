@@ -2,7 +2,8 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { content } from '../content';
-import { ArrowDownRight, ArrowUpRight, Code2, Sparkles } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Code2, Download, Sparkles } from 'lucide-react';
+import { siGithub } from 'simple-icons';
 import { EmberCanvas } from '../components/EmberCanvas';
 import { ClosingPiece } from '../components/ClosingPiece';
 
@@ -18,7 +19,7 @@ export const HomePage: React.FC = () => {
         <EmberCanvas />
         <div className="forge-vignette" aria-hidden="true" />
         <div className="site-container hero-grid relative z-10">
-        <div className="relative">
+        <div>
           <motion.p initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.12 }} className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-bg)]/85 px-4 py-2 text-xs font-semibold tracking-wide text-[var(--color-soft)] shadow-lg shadow-black/20 sm:text-sm">
             <span className="forge-status-dot" aria-hidden="true" />{hero.badge}
           </motion.p>
@@ -42,6 +43,8 @@ export const HomePage: React.FC = () => {
             <a href="/contact/" className="btn-primary min-h-12 gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]">{hero.cta}<ArrowUpRight size={17} aria-hidden="true" /></a>
             <a href="/portfolio/" className="btn-outline min-h-12 gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]">{home.viewProjects}<ArrowDownRight size={17} aria-hidden="true" /></a>
           </motion.div>
+
+          <HeroLinks lang={lang} reduceMotion={Boolean(reduceMotion)} />
 
           <p className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[10px] text-[var(--color-muted)] sm:mt-7 sm:text-xs"><Code2 size={15} aria-hidden="true" />{home.roles.join(' · ')}</p>
         </div>
@@ -70,5 +73,63 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
     </>
+  );
+};
+
+const HeroLinks: React.FC<{ lang: 'en' | 'es'; reduceMotion: boolean }> = ({ lang, reduceMotion }) => {
+  const labels = content.texts[lang].contact;
+  const links = [
+    {
+      href: content.github,
+      label: labels.heroGithubLabel,
+      title: labels.heroGithubTitle,
+      className: '',
+      icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>,
+      external: true,
+    },
+    {
+      href: content.linkedin,
+      label: labels.heroLinkedinLabel,
+      title: labels.heroLinkedinTitle,
+      className: '',
+      icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.9H4.98V9.4h2.95v9.5ZM6.46 8.1a1.71 1.71 0 1 1 .02-3.42 1.71 1.71 0 0 1-.02 3.42ZM19 18.9h-2.95v-4.62c0-1.1-.02-2.52-1.54-2.52-1.54 0-1.78 1.2-1.78 2.44v4.7H9.78V9.4h2.83v1.3h.04c.4-.75 1.36-1.54 2.8-1.54 3 0 3.55 1.97 3.55 4.54v5.2Z" /></svg>,
+      external: true,
+    },
+    {
+      href: content.cv,
+      label: labels.heroCvLabel,
+      title: labels.heroCvTitle,
+      className: 'hero-social-cv',
+      icon: <><Download size={16} aria-hidden="true" /><span>CV</span></>,
+      external: false,
+    },
+  ].filter((link) => link.href);
+
+  return (
+    <motion.nav
+      className="hero-social-links"
+      aria-label={lang === 'es' ? 'Enlaces de Angel' : "Angel's links"}
+      initial={reduceMotion ? false : 'hidden'}
+      animate="show"
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.95 } } }}
+    >
+      {links.map((link, index) => (
+        <motion.a
+          key={link.label}
+          href={link.href}
+          aria-label={link.label}
+          title={link.title}
+          className={`hero-social-link ${link.className}`}
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener noreferrer' : undefined}
+          download={!link.external ? true : undefined}
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: reduceMotion ? 0 : index * 0.08 }}
+        >
+          {link.icon}
+        </motion.a>
+      ))}
+    </motion.nav>
   );
 };

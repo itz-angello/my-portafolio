@@ -27,14 +27,12 @@ export interface SiteContent {
   // Personal & Brand
   name: string;
   github: string;
+  linkedin: string;
   discord: string;
   email: string;
   whatsapp: string;
   cv: string;
   photo: string;
-
-  // Contact Form
-  formAction: string;
 
   // Bilingual strings
   texts: {
@@ -164,6 +162,13 @@ export interface SiteContent {
         discordButton: string;
         emailDirect: string;
         whatsappButton: string;
+        emailButton: string;
+        heroGithubLabel: string;
+        heroLinkedinLabel: string;
+        heroCvLabel: string;
+        heroGithubTitle: string;
+        heroLinkedinTitle: string;
+        heroCvTitle: string;
         form: {
           nameLabel: string;
           namePlaceholder: string;
@@ -178,6 +183,23 @@ export interface SiteContent {
           errorTitle: string;
           errorMessage: string;
           sendAnother: string;
+          missingKey: string;
+          deliveryNote: string;
+          minLengthError: string;
+          maxLengthError: string;
+          invalidEmail: string;
+          requiredError: string;
+          tooFast: string;
+          rateLimited: string;
+          fallbackEmail: string;
+          fallbackWhatsapp: string;
+          projectHeading: string;
+          emailArrives: string;
+          successStatus: string;
+          fieldNameError: string;
+          fieldEmailError: string;
+          fieldMessageError: string;
+          honeypotLabel: string;
         };
       };
       footer: {
@@ -201,12 +223,12 @@ export interface SiteContent {
 export const content: SiteContent = {
   name: "Angel",
   github: "https://github.com/itz-angello",
+  linkedin: "https://www.linkedin.com/in/angel-chacon-5a6667449/",
   discord: "",
-  email: "",
+  email: "angeldanielchacongomez@gmail.com",
   whatsapp: "+50255688746",
-  cv: "",
+  cv: "/cv/Angel-Chacon-CV.pdf",
   photo: "",
-  formAction: "",
 
   texts: {
     en: {
@@ -410,6 +432,13 @@ export const content: SiteContent = {
         discordButton: "Connect on Discord",
         emailDirect: "Send an email",
         whatsappButton: "Chat on WhatsApp",
+        emailButton: "Email me",
+        heroGithubLabel: "Angel Chacón on GitHub",
+        heroLinkedinLabel: "Angel Chacón on LinkedIn",
+        heroCvLabel: "Download Angel Chacón's CV as PDF",
+        heroGithubTitle: "Visit my GitHub profile",
+        heroLinkedinTitle: "Visit my LinkedIn profile",
+        heroCvTitle: "Download my CV",
         form: {
           nameLabel: "Your Name",
           namePlaceholder: "e.g. Maria Gonzalez",
@@ -424,6 +453,23 @@ export const content: SiteContent = {
           errorTitle: "Submission failed",
           errorMessage: "Could not send your message. Please try again or reach out directly on GitHub.",
           sendAnother: "Send another message",
+          missingKey: "Direct email is not configured yet. Add VITE_WEB3FORMS_KEY to your environment to enable this form.",
+          deliveryNote: "Your message will go straight to my email.",
+          minLengthError: "Please enter at least 10 characters.",
+          maxLengthError: "Please keep your message under 2,000 characters.",
+          invalidEmail: "Enter a valid email address.",
+          requiredError: "Complete this required field.",
+          tooFast: "Please wait a few seconds before sending your message.",
+          rateLimited: "Please wait 60 seconds before sending another message.",
+          fallbackEmail: "Email me directly",
+          fallbackWhatsapp: "Continue on WhatsApp",
+          projectHeading: "Tell me about your project",
+          emailArrives: "Your message will go straight to my email.",
+          successStatus: "Thanks! I received your message and will reply soon.",
+          fieldNameError: "Enter your name.",
+          fieldEmailError: "Enter a valid email address.",
+          fieldMessageError: "Write between 10 and 2,000 characters.",
+          honeypotLabel: "Leave this field empty",
         },
       },
       footer: {
@@ -636,6 +682,13 @@ export const content: SiteContent = {
         discordButton: "Escribir en Discord",
         emailDirect: "Enviar correo directo",
         whatsappButton: "Escríbeme por WhatsApp",
+        emailButton: "Escríbeme por correo",
+        heroGithubLabel: "GitHub de Angel Chacón",
+        heroLinkedinLabel: "LinkedIn de Angel Chacón",
+        heroCvLabel: "Descargar CV en PDF de Angel Chacón",
+        heroGithubTitle: "Visita mi perfil de GitHub",
+        heroLinkedinTitle: "Visita mi perfil de LinkedIn",
+        heroCvTitle: "Descarga mi CV",
         form: {
           nameLabel: "Tu Nombre",
           namePlaceholder: "Ej. María González",
@@ -650,6 +703,23 @@ export const content: SiteContent = {
           errorTitle: "Error al enviar",
           errorMessage: "No se pudo enviar el mensaje. Por favor intenta de nuevo o escríbeme por GitHub.",
           sendAnother: "Enviar otro mensaje",
+          missingKey: "El correo directo aún no está configurado. Agrega VITE_WEB3FORMS_KEY al entorno para habilitar este formulario.",
+          deliveryNote: "Tu mensaje llegará directo a mi correo.",
+          minLengthError: "Escribe al menos 10 caracteres.",
+          maxLengthError: "El mensaje debe tener máximo 2,000 caracteres.",
+          invalidEmail: "Escribe un correo válido.",
+          requiredError: "Completa este campo obligatorio.",
+          tooFast: "Espera unos segundos antes de enviar tu mensaje.",
+          rateLimited: "Espera 60 segundos antes de enviar otro mensaje.",
+          fallbackEmail: "Escríbeme directamente a mi correo",
+          fallbackWhatsapp: "Continuar por WhatsApp",
+          projectHeading: "Cuéntame sobre tu proyecto",
+          emailArrives: "Tu mensaje llegará directo a mi correo.",
+          successStatus: "¡Gracias! Recibí tu mensaje y te responderé pronto.",
+          fieldNameError: "Escribe tu nombre.",
+          fieldEmailError: "Escribe un correo válido.",
+          fieldMessageError: "Escribe entre 10 y 2,000 caracteres.",
+          honeypotLabel: "Deja este campo vacío",
         },
       },
       footer: {
