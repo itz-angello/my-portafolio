@@ -56,39 +56,50 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: 'cafe-radar',
+    featured: true,
+    category: 'personal',
+    name: { en: 'Cafe Radar', es: 'Cafe Radar' },
+    shortDescription: {
+      en: 'Find nearby cafés by location, distance, hours, Wi-Fi, and terrace access.',
+      es: 'Encuentra cafeterías por ubicación, distancia, horario, Wi-Fi y terraza.',
+    },
+    longDescription: {
+      en: 'A location-based café finder with map exploration and filters for the kind of stop you want.',
+      es: 'Buscador de cafeterías por ubicación, con mapa y filtros para encontrar el lugar que buscas.',
+    },
+    technologies: ['Web design', 'Frontend'],
+    url: 'https://cafe-radar-seven.vercel.app/',
+    image: '/project-cafe-radar-preview.svg',
+    imageAlt: {
+      en: 'Cafe Radar project preview illustration',
+      es: 'Ilustración de vista previa del proyecto Cafe Radar',
+    },
+  },
+  {
     slug: 'chapinstock',
     featured: true,
     category: 'client',
     name: { en: 'Chapin Stock', es: 'Chapin Stock' },
     shortDescription: {
-      en: 'A digital catalog and e-commerce portal for a retail client in Guatemala.',
-      es: 'Catálogo digital y portal de comercio electrónico para un cliente minorista en Guatemala.',
+      en: 'An inventory dashboard for managing products, categories, prices, and stock levels.',
+      es: 'Panel de inventario para administrar productos, categorías, precios y existencias.',
     },
     longDescription: {
-      en: 'A digital catalog and e-commerce portal featuring WhatsApp checkout and inventory filtering.',
-      es: 'Catálogo digital y portal de comercio electrónico con pedidos por WhatsApp y filtros de inventario.',
+      en: 'A store inventory tool with product search, stock alerts, and movement history.',
+      es: 'Herramienta de inventario con búsqueda de productos, alertas de existencias e historial de movimientos.',
     },
-    technologies: ['TypeScript', 'React', 'Tailwind CSS', 'WhatsApp API', 'UX'],
-    url: 'https://chapinstock.gt',
+    technologies: ['TypeScript', 'React', 'Inventory management', 'UX'],
+    url: 'https://chapinstock.vercel.app/',
+    image: '/project-chapin-preview.svg',
+    imageAlt: {
+      en: 'Chapin Stock project preview illustration',
+      es: 'Ilustración de vista previa del proyecto Chapin Stock',
+    },
     caseStudy: {
       problem: { en: 'Inventory', es: 'Inventario' },
       solution: { en: 'Inventory organization', es: 'Organización en inventario' },
     },
-  },
-  {
-    slug: 'paraboo',
-    featured: true,
-    name: { en: 'Para Boo', es: 'Para Boo' },
-    shortDescription: {
-      en: 'An interactive web canvas exploring motion, physics, and audio-reactive visuals.',
-      es: 'Lienzo web interactivo que explora movimiento, física y visuales reactivos al audio.',
-    },
-    longDescription: {
-      en: 'An expressive interactive web canvas exploring creative motion, physics-based interactions, and audio-reactive visuals.',
-      es: 'Experiencia web interactiva y creativa que explora animaciones con física, microinteracciones y elementos reactivos al audio.',
-    },
-    technologies: ['React', 'Framer Motion', 'Canvas API', 'Web Audio'],
-    url: 'https://paraboo.space',
   },
 ];
 

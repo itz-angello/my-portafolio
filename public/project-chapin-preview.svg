@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1226 624" role="img" aria-labelledby="title desc">
+  <title id="title">ChapinStock</title>
+  <desc id="desc">Vista del panel de control de inventario, en la sección de productos.</desc>
+  <rect width="1226" height="624" fill="#f7f9fb"/>
+  <rect width="1226" height="76" fill="#fff"/>
+  <path d="M0 75.5h1226" stroke="#dce3ec"/>
+  <rect x="90" y="16" width="42" height="42" rx="11" fill="#14766f"/>
+  <path d="M101 35 111 27l10 8v13h-7v-9h-6v9h-7z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <text x="144" y="34" fill="#192334" font-family="Arial,sans-serif" font-size="22" font-weight="700">ChapinStock</text>
+  <text x="144" y="54" fill="#647792" font-family="Arial,sans-serif" font-size="13">Control de inventario para tu tiendita</text>
+  <g font-family="Arial,sans-serif" font-size="16" font-weight="600">
+    <path d="M90 115h165" stroke="#16877e" stroke-width="3"/>
+    <path d="M108 84v13m-7-7 7-6 7 6v7h-5v-5h-4v5h-5z" fill="none" stroke="#16877e" stroke-width="1.8" stroke-linejoin="round"/>
+    <text x="132" y="96" fill="#147f77">Productos</text><rect x="216" y="80" width="23" height="21" rx="10" fill="#e9f8f5"/><text x="227" y="95" text-anchor="middle" fill="#19877e" font-size="12">0</text>
+    <path d="m280 84 7 7-7 7-7-7z" fill="none" stroke="#6a7b96" stroke-width="1.8"/><text x="305" y="96" fill="#687994">Categorías</text><rect x="396" y="80" width="23" height="21" rx="10" fill="#e4e9f0"/><text x="407" y="95" text-anchor="middle" fill="#687994" font-size="12">0</text>
+    <circle cx="467" cy="90" r="7" fill="none" stroke="#6a7b96" stroke-width="1.8"/><path d="M467 85v5l4 2" fill="none" stroke="#6a7b96" stroke-width="1.5"/><text x="484" y="96" fill="#687994">Historial</text>
+  </g>
+  <text x="90" y="165" fill="#1c2638" font-family="Arial,sans-serif" font-size="22" font-weight="700">Catálogo de productos</text>
+  <text x="90" y="192" fill="#657894" font-family="Arial,sans-serif" font-size="14">Administra existencias, precios y alertas de stock</text>
+  <rect x="990" y="148" width="180" height="41" rx="10" fill="#167c74"/>
+  <path d="M1014 168h12m-6-6v12" stroke="#fff" stroke-width="2"/><text x="1034" y="174" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">Nuevo producto</text>
+  <rect x="90" y="217" width="877" height="41" rx="10" fill="#fff" stroke="#dbe3ed"/>
+  <circle cx="109" cy="238" r="5" fill="none" stroke="#8ba0bc" stroke-width="1.5"/><path d="m113 242 4 4" stroke="#8ba0bc" stroke-width="1.5"/><text x="127" y="243" fill="#858585" font-family="Arial,sans-serif" font-size="14">Buscar por nombre...</text>
+  <rect x="979" y="217" width="191" height="43" rx="10" fill="#fff" stroke="#dbe3ed"/><text x="999" y="244" fill="#202b3b" font-family="Arial,sans-serif" font-size="14">Todas las categorías</text><path d="m1150 235 5 5 5-5" fill="none" stroke="#243142" stroke-width="1.6"/>
+  <rect x="90" y="280" width="1080" height="49" rx="13" fill="#f0f4f8" stroke="#dce4ed"/>
+  <path d="M91 316v-22a13 13 0 0 1 13-13h1053a13 13 0 0 1 13 13v22" fill="none" stroke="#dce4ed"/>
+  <g fill="#61748f" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing=".5">
+    <text x="107" y="309">NOMBRE</text><text x="243" y="309">CATEGORÍA</text><text x="442" y="309">PRECIO</text><text x="555" y="309">STOCK ACTUAL</text><text x="739" y="309">ESTADO</text><text x="874" y="309">MOVIMIENTOS</text><text x="1084" y="309">ACCIONES</text>
+  </g>
+</svg>
